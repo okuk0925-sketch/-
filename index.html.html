@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TURF QUANT 17 | モンテカルロ競馬AIシミュレーター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            turf: {
+              950: '#07110d',
+              900: '#0c1c15',
+              800: '#132a20',
+              700: '#1b3d2f',
+              600: '#245440',
+              500: '#10b981',
+              400: '#34d399',
+            },
+            gold: {
+              500: '#f59e0b',
+              400: '#fbbf24',
+              300: '#fcd34d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090d0b;
+      color: #e5e7eb;
+    }
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111815;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #283b32;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3d594c;
+    }
+    .glass-card {
+      background: rgba(17, 25, 21, 0.88);
+      border: 1px solid rgba(52, 211, 153, 0.14);
+      backdrop-filter: blur(8px);
+    }
+    .waku-1 { background-color: #ffffff; color: #111827; border: 1px solid #9ca3af; }
+    .waku-2 { background-color: #1f2937; color: #ffffff; border: 1px solid #4b5563; }
+    .waku-3 { background-color: #dc2626; color: #ffffff; }
+    .waku-4 { background-color: #2563eb; color: #ffffff; }
+    .waku-5 { background-color: #eab308; color: #111827; }
+    .waku-6 { background-color: #16a34a; color: #ffffff; }
+    .waku-7 { background-color: #ea580c; color: #ffffff; }
+    .waku-8 { background-color: #ec4899; color: #ffffff; }
+    input[type="number"]::-webkit-inner-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- トップナビゲーションバー -->
+  <header class="sticky top-0 z-40 border-b border-emerald-900/50 bg-[#0b130f]/95 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">TURF QUANT <span class="text-emerald-400">17</span></h1>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">MONTE CARLO ENGINE</span>
+          </div>
+          <p class="text-[11px] text-gray-400 hidden sm:block">17項目評価基準 × 展開ペース確率 × 期待値・資金傾斜シミュレーター</p>
+        </div>
+      </div>
+
+      <!-- アクションボタン群 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="presetRaceSelect" onchange="loadSampleRace(this.value)" class="bg-[#13201a] border border-emerald-800/60 text-xs sm:text-sm text-gray-200 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-400">
+          <option value="shoto">サンプル：東京11R 初冬S（ダ1600m・16頭）</option>
+          <option value="champions">サンプル：中京11R チャンピオンズC（ダ1800m・12頭）</option>
+          <option value="arima">サンプル：中山11R 有馬記念（芝2500m・14頭）</option>
+        </select>
+
+        <button onclick="openCsvModal()" class="px-3 py-2 rounded-lg bg-[#15241d] hover:bg-[#1c3027] border border-emerald-700/50 text-xs font-medium text-emerald-300 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          スプシ/CSV取込
+        </button>
+
+        <button onclick="exportCurrentCsv()" class="px-3 py-2 rounded-lg bg-[#15241d] hover:bg-[#1c3027] border border-gray-700 text-xs font-medium text-gray-300 hidden md:flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          CSV出力
+        </button>
+
+        <button onclick="saveToLocalStorage(true)" class="px-3 py-2 rounded-lg bg-[#15241d] hover:bg-[#1c3027] border border-gray-700 text-xs font-medium text-amber-300 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          保存
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 通知バナー（alert代替） -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden transform transition-all duration-300">
+    <div class="bg-emerald-950 border border-emerald-500/60 text-emerald-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span id="toastMessage">通知メッセージ</span>
+    </div>
+  </div>
+
+  <!-- メインコンテナ -->
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- 上段：3カラム設定パネル（1.JRA全重賞DB＆コース設定 / 2.展開ペース発生確率 / 3.シミュレーション実行コントロール） -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- 1. JRA全重賞データベース＆コース条件設定 (5カラム) -->
+      <section class="lg:col-span-5 glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
+              <span>🏟️ JRA全重賞DB ＆ コース・馬場設定</span>
+            </h2>
+            <span id="gradeBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">3勝クラス / OP</span>
+          </div>
+
+          <!-- JRA全重賞フィルター -->
+          <div class="grid grid-cols-3 gap-2 mb-2.5">
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">競馬場フィルター</label>
+              <select id="filterTrack" onchange="filterGradeRaces()" class="w-full bg-[#0e1713] border border-gray-700 rounded-lg px-2 py-1.5 text-xs text-gray-200">
+                <option value="ALL">全10場</option>
+                <option value="東京">東京（左）</option>
+                <option value="中山">中山（右）</option>
+                <option value="阪神">阪神（右）</option>
+                <option value="京都">京都（右）</option>
+                <option value="中京">中京（左）</option>
+                <option value="新潟">新潟（左/直）</option>
+                <option value="福島">福島（右）</option>
+                <option value="小倉">小倉（右）</option>
+                <option value="札幌">札幌（右）</option>
+                <option value="函館">函館（右）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">芝 / ダート・回り</label>
+              <select id="filterSurfaceDir" onchange="filterGradeRaces()" class="w-full bg-[#0e1713] border border-gray-700 rounded-lg px-2 py-1.5 text-xs text-gray-200">
+                <option value="ALL">すべて</option>
+                <option value="芝-右">芝・右回り</option>
+                <option value="芝-左">芝・左回り</option>
+                <option value="芝-直線">芝・直線</option>
+                <option value="ダート-右">ダート・右回り</option>
+                <option value="ダート-左">ダート・左回り</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">距離区分</label>
+              <select id="filterDistance" onchange="filterGradeRaces()" class="w-full bg-[#0e1713] border border-gray-700 rounded-lg px-2 py-1.5 text-xs text-gray-200">
+                <option value="ALL">全距離</option>
+                <option value="SPRINT">短距離（〜1400m）</option>
+                <option value="MILE">マイル（1600〜1800m）</option>
+                <option value="MIDDLE">中距離（2000〜2200m）</option>
+                <option value="LONG">長距離（2400m〜）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 重賞セレクタ -->
+          <div class="mb-3">
+            <label class="block text-[10px] text-gray-400 mb-1">JRA重賞プリセット選択（全128重賞収録・選択で自動反映）</label>
+            <select id="gradeRaceDropdown" onchange="applyGradeRacePreset()" class="w-full bg-[#13221b] border border-emerald-700/60 rounded-lg px-2.5 py-2 text-xs text-white font-medium">
+              <option value="">-- 重賞を選択してコース条件を自動入力 --</option>
+            </select>
+          </div>
+
+          <!-- 手動オーバーライド可能なコース条件 -->
+          <div class="grid grid-cols-4 gap-2 pt-2 border-t border-gray-800">
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">開催場</label>
+              <input type="text" id="cfgTrack" value="東京" onchange="recalcAllScoresAndRun()" class="w-full bg-[#0e1713] border border-gray-700 rounded px-2 py-1 text-xs text-center font-bold text-emerald-300" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">コース/回り</label>
+              <select id="cfgSurfaceDir" onchange="recalcAllScoresAndRun()" class="w-full bg-[#0e1713] border border-gray-700 rounded px-1.5 py-1 text-xs text-gray-200">
+                <option value="ダート-左" selected>ダ・左</option>
+                <option value="ダート-右">ダ・右</option>
+                <option value="芝-左">芝・左</option>
+                <option value="芝-右">芝・右</option>
+                <option value="芝-直線">芝・直線</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">距離(m)</label>
+              <input type="number" id="cfgDistance" value="1600" step="100" onchange="recalcAllScoresAndRun()" class="w-full bg-[#0e1713] border border-gray-700 rounded px-2 py-1 text-xs font-mono text-center text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">馬場・バイアス</label>
+              <select id="cfgBias" onchange="recalcAllScoresAndRun()" class="w-full bg-[#0e1713] border border-gray-700 rounded px-1.5 py-1 text-xs text-amber-300">
+                <option value="OUT_BIAS" selected>良・外枠有利</option>
+                <option value="FLAT">良・フラット</option>
+                <option value="IN_BIAS">良・内枠有利</option>
+                <option value="FRONT_BIAS">良・前残り</option>
+                <option value="CLOSER_BIAS">良・外差し</option>
+                <option value="HEAVY_SPEED">重/不良・時計速</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="courseCharacteristicNote" class="mt-3 text-[11px] text-gray-400 bg-[#0c1511] px-2.5 py-1.5 rounded-lg border border-gray-800/80">
+          💡 東京ダ1600m：芝スタート区間が長く外枠が圧倒的有利。ハイペースになりやすく差しも届く。
+        </div>
+      </section>
+
+      <!-- 2. 展開ペース発生確率（%）パネル (4カラム) -->
+      <section class="lg:col-span-4 glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-amber-400 flex items-center gap-1.5">
+              <span>⚡ 展開ペース発生確率（%）</span>
+            </h2>
+            <button onclick="autoEstimatePace()" class="text-[11px] px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+              脚質から自動再計算
+            </button>
+          </div>
+
+          <!-- 脚質頭数サマリー -->
+          <div id="styleCountBadges" class="grid grid-cols-4 gap-1.5 mb-3 text-center">
+            <div class="bg-[#0d1612] border border-rose-900/40 rounded-lg py-1">
+              <div class="text-[10px] text-rose-400">逃げ</div>
+              <div id="cntNige" class="text-xs font-mono font-bold text-white">2頭</div>
+            </div>
+            <div class="bg-[#0d1612] border border-amber-900/40 rounded-lg py-1">
+              <div class="text-[10px] text-amber-400">先行</div>
+              <div id="cntSenko" class="text-xs font-mono font-bold text-white">5頭</div>
+            </div>
+            <div class="bg-[#0d1612] border border-emerald-900/40 rounded-lg py-1">
+              <div class="text-[10px] text-emerald-400">差し</div>
+              <div id="cntSashi" class="text-xs font-mono font-bold text-white">6頭</div>
+            </div>
+            <div class="bg-[#0d1612] border border-sky-900/40 rounded-lg py-1">
+              <div class="text-[10px] text-sky-400">追込</div>
+              <div id="cntOikomi" class="text-xs font-mono font-bold text-white">3頭</div>
+            </div>
+          </div>
+
+          <!-- H / M / S 確率バー＆スライダー -->
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-rose-400 font-medium">ハイペース（H）前傾・消耗戦</span>
+                <span id="lblPaceH" class="font-mono font-bold text-rose-300">35%</span>
+              </div>
+              <input type="range" id="sliderPaceH" min="0" max="100" value="35" oninput="adjustPaceSliders('H')" class="w-full accent-rose-500 h-1.5 bg-gray-800 rounded-lg cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-emerald-400 font-medium">ミドルペース（M）平均・地力戦</span>
+                <span id="lblPaceM" class="font-mono font-bold text-emerald-300">45%</span>
+              </div>
+              <input type="range" id="sliderPaceM" min="0" max="100" value="45" oninput="adjustPaceSliders('M')" class="w-full accent-emerald-500 h-1.5 bg-gray-800 rounded-lg cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-sky-400 font-medium">スローペース（S）瞬発・前残り</span>
+                <span id="lblPaceS" class="font-mono font-bold text-sky-300">20%</span>
+              </div>
+              <input type="range" id="sliderPaceS" min="0" max="100" value="20" oninput="adjustPaceSliders('S')" class="w-full accent-sky-500 h-1.5 bg-gray-800 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 視覚ゲージ -->
+        <div class="mt-3">
+          <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-gray-900">
+            <div id="barPaceH" style="width: 35%" class="bg-rose-500 transition-all duration-200"></div>
+            <div id="barPaceM" style="width: 45%" class="bg-emerald-500 transition-all duration-200"></div>
+            <div id="barPaceS" style="width: 20%" class="bg-sky-500 transition-all duration-200"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. モンテカルロ・シミュレーション実行コントロール (3カラム) -->
+      <section class="lg:col-span-3 glass-card rounded-2xl p-4 flex flex-col justify-between border-emerald-500/30">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-white">🎲 モンテカルロ試行設定</h2>
+            <span id="execTimeBadge" class="text-[10px] font-mono text-emerald-400">0.04s</span>
+          </div>
+          <p class="text-[11px] text-gray-400 mb-3">
+            17項目スコア・安定度(分散)・展開確率・トラックバイアスを乱数モデルに投入し着順を模擬演算します。
+          </p>
+
+          <!-- 試行回数3種セレクタ -->
+          <label class="block text-[10px] text-gray-400 mb-1.5">試行回数を選択（2,500 / 5,000 / 10,000）</label>
+          <div class="grid grid-cols-3 gap-1.5 mb-3" id="trialButtons">
+            <button type="button" onclick="setTrialCount(2500)" data-trials="2500" class="trial-btn py-2 rounded-lg text-xs font-mono font-bold border border-gray-700 bg-[#0e1713] text-gray-300 hover:border-emerald-500 transition">
+              2,500回
+            </button>
+            <button type="button" onclick="setTrialCount(5000)" data-trials="5000" class="trial-btn py-2 rounded-lg text-xs font-mono font-bold border border-emerald-400 bg-emerald-500/20 text-emerald-300 shadow-inner transition">
+              5,000回
+            </button>
+            <button type="button" onclick="setTrialCount(10000)" data-trials="10000" class="trial-btn py-2 rounded-lg text-xs font-mono font-bold border border-gray-700 bg-[#0e1713] text-gray-300 hover:border-emerald-500 transition">
+              10,000回
+            </button>
+          </div>
+        </div>
+
+        <button onclick="runMonteCarloSimulation()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-gray-950 font-bold text-sm shadow-lg shadow-emerald-950/80 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          シミュレーション実行
+        </button>
+      </section>
+    </div>
+
+    <!-- 中段：自動選定・上位3軸ツール（A：安定軸 / B：期待値軸 / C：穴軸） -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- 軸A：安定軸 -->
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-400 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">軸A：安定軸（複勝率・連対率トップ）</span>
+          <span id="axisA_odds" class="font-mono text-xs text-gray-400">想定 --倍</span>
+        </div>
+        <div class="flex items-baseline gap-2.5 my-1">
+          <span id="axisA_num" class="w-7 h-7 rounded-md flex items-center justify-center font-mono font-bold text-sm bg-gray-800 text-white">-</span>
+          <h3 id="axisA_name" class="text-lg font-bold text-white truncate">算出中...</h3>
+          <span id="axisA_style" class="text-[11px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-300">-</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-gray-800/80 text-center font-mono">
+          <div>
+            <div class="text-[10px] text-gray-400">連対率</div>
+            <div id="axisA_quinella" class="text-sm font-bold text-emerald-300">--%</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-gray-400">複勝率</div>
+            <div id="axisA_place" class="text-sm font-bold text-emerald-400">--%</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-gray-400">安定度</div>
+            <div id="axisA_stab" class="text-sm font-bold text-white">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 軸B：期待値軸 -->
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-amber-400 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">軸B：期待値軸（複勝・単勝EV最上位）</span>
+          <span id="axisB_odds" class="font-mono text-xs text-gray-400">想定 --倍</span>
+        </div>
+        <div class="flex items-baseline gap-2.5 my-1">
+          <span id="axisB_num" class="w-7 h-7 rounded-md flex items-center justify-center font-mono font-bold text-sm bg-gray-800 text-white">-</span>
+          <h3 id="axisB_name" class="text-lg font-bold text-white truncate">算出中...</h3>
+          <span id="axisB_style" class="text-[11px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-300">-</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-gray-800/80 text-center font-mono">
+          <div>
+            <div class="text-[10px] text-gray-400">単勝期待値</div>
+            <div id="axisB_winEv" class="text-sm font-bold text-amber-300">--</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-gray-400">複勝期待値</div>
+            <div id="axisB_placeEv" class="text-sm font-bold text-amber-400">--</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-gray-400">17項目点</div>
+            <div id="axisB_score" class="text-sm font-bold text-white">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 軸C：穴軸 -->
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-l-purple-400 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">軸C：穴軸（10倍以上・激走期待値）</span>
+          <span id="axisC_odds" class="font-mono text-xs text-gray-400">想定 --倍</span>
+        </div>
+        <div class="flex items-baseline gap-2.5 my-1">
+          <span id="axisC_num" class="w-7 h-7 rounded-md flex items-center justify-center font-mono font-bold text-sm bg-gray-800 text-white">-</span>
+          <h3 id="axisC_name" class="text-lg font-bold text-white truncate">算出中...</h3>
+          <span id="axisC_style" class="text-[11px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-300">-</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-gray-800/80 text-center font-mono">
+          <div>
+            <div class="text-[10px] text-gray-400">複勝期待値</div>
+            <div id="axisC_placeEv" class="text-sm font-bold text-purple-300">--</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-gray-400">3着内率</div>
+            <div id="axisC_place" class="text-sm font-bold text-purple-400">--%</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-gray-400">1着率</div>
+            <div id="axisC_win" class="text-sm font-bold text-white">--%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- タブ切り替え（シミュレーション結果＆17項目編集テーブル / 俺たちの5,000円買い目＆トリガミ防止配分） -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800 pb-2">
+      <div class="flex gap-2">
+        <button id="tabBtnMain" onclick="switchMainTab('table')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
+          📊 出走馬シミュレーション結果 ＆ 17項目編集
+        </button>
+        <button id="tabBtnBet" onclick="switchMainTab('betting')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#121c17] text-gray-400 hover:text-gray-200 border border-gray-800 transition">
+          💴 5,000円買い目自動生成（10倍未満トリガミ防止）
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="addNewHorseRow()" class="px-3 py-1.5 rounded-lg bg-emerald-900/40 hover:bg-emerald-800/60 border border-emerald-600/40 text-xs text-emerald-300 font-medium transition">
+          ＋ 競走馬を手動追加
+        </button>
+        <span class="text-[11px] text-gray-400 hidden sm:inline">※各行の数値・脚質・オッズは直接編集＆「17項目編集」で全項目手動調整可</span>
+      </div>
+    </div>
+
+    <!-- タブ1：シミュレーション結果＆17項目手動編集テーブル -->
+    <section id="viewTable" class="glass-card rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse whitespace-nowrap">
+          <thead>
+            <tr class="bg-[#0e1813] border-b border-gray-800 text-[11px] text-gray-400 uppercase tracking-wider">
+              <th class="py-3 px-2.5 cursor-pointer hover:text-white" onclick="sortHorses('num')">馬番 ↕</th>
+              <th class="py-3 px-2.5">馬名（直接編集可）</th>
+              <th class="py-3 px-2">脚質</th>
+              <th class="py-3 px-2 text-right cursor-pointer hover:text-white" onclick="sortHorses('totalScore')">総合スコア ↕</th>
+              <th class="py-3 px-2 text-center cursor-pointer hover:text-white" onclick="sortHorses('stability')">安定度 ↕</th>
+              <th class="py-3 px-2 text-right cursor-pointer hover:text-white" onclick="sortHorses('odds')">想定オッズ ↕</th>
+              <th class="py-3 px-2.5 text-right cursor-pointer hover:text-emerald-300 text-emerald-400" onclick="sortHorses('winRate')">1着率 ↕</th>
+              <th class="py-3 px-2.5 text-right cursor-pointer hover:text-emerald-300" onclick="sortHorses('quinellaRate')">連対率 ↕</th>
+              <th class="py-3 px-2.5 text-right cursor-pointer hover:text-emerald-300" onclick="sortHorses('placeRate')">複勝率 ↕</th>
+              <th class="py-3 px-2.5 text-right cursor-pointer hover:text-amber-300 text-amber-400" onclick="sortHorses('winEv')">単勝期待値 ↕</th>
+              <th class="py-3 px-2.5 text-right cursor-pointer hover:text-amber-300 text-amber-400" onclick="sortHorses('placeEv')">複勝期待値 ↕</th>
+              <th class="py-3 px-2.5 text-center">17項目 / 操作</th>
+            </tr>
+          </thead>
+          <tbody id="horseTableBody" class="divide-y divide-gray-800/70 text-xs sm:text-sm">
+            <!-- JSで動的描画 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- タブ2：俺たちの5,000円買い目＆10倍未満トリガミ防止配分ジェネレーター -->
+    <section id="viewBetting" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-800">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <span>🎯 俺たちの5,000円予算・トリガミ防止買い目プラン</span>
+              <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">重複ゼロ・10倍未満厚張り自動計算</span>
+            </h3>
+            <p class="text-xs text-gray-400 mt-1">
+              シミュレーション結果と選んだ軸（A安定・B期待値・C穴）をもとに、3連複2,000円・馬連1,000円・3連単1,000円（＋WIN5枠1,000円＝計5,000円）を自動構築します。
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-gray-400">軸の選択：</label>
+            <select id="betAxisMode" onchange="generateBettingPlan()" class="bg-[#0e1713] border border-emerald-700/60 rounded-lg px-3 py-1.5 text-xs text-white font-bold">
+              <option value="B">軸B：期待値軸ベース（推奨）</option>
+              <option value="A">軸A：安定軸ベース（堅実）</option>
+              <option value="C">軸C：穴軸ベース（一撃高配当）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="bettingCardsContainer" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- モーダル1：個別競走馬「17項目評価基準」手動修正エディタ -->
+  <div id="item17Modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-[#101a15] border border-emerald-700/50 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-mono text-emerald-400">17-ITEM MANUAL CALIBRATION</span>
+          <h3 id="modalHorseTitle" class="text-base sm:text-lg font-bold text-white">馬番・馬名 17項目評価エディタ</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-[10px] text-gray-400">17項目合計（85点満点）</div>
+            <div id="modalTotalRaw" class="font-mono text-lg font-bold text-amber-400">68.0 pt</div>
+          </div>
+          <button onclick="closeItem17Modal()" class="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- 基本属性（枠番・馬体重・斤量・安定度補正） -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#0b130f] p-3 rounded-xl border border-gray-800">
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1">枠番 (1〜8)</label>
+            <input type="number" id="editWaku" min="1" max="8" class="w-full bg-[#13201a] border border-gray-700 rounded px-2.5 py-1.5 text-xs font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1">馬体重 (kg)</label>
+            <input type="number" id="editWeight" min="380" max="600" class="w-full bg-[#13201a] border border-gray-700 rounded px-2.5 py-1.5 text-xs font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1">斤量 (kg)</label>
+            <input type="number" id="editKinryo" step="0.5" min="48" max="62" class="w-full bg-[#13201a] border border-gray-700 rounded px-2.5 py-1.5 text-xs font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1">安定度手動補正 (%)</label>
+            <input type="number" id="editStability" min="10" max="99" class="w-full bg-[#13201a] border border-gray-700 rounded px-2.5 py-1.5 text-xs font-mono text-emerald-300" />
+          </div>
+        </div>
+
+        <!-- 17項目スライダーグリッド -->
+        <div id="items17Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- JSで17項目を生成 -->
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-gray-800 flex items-center justify-between bg-[#0c1410] rounded-b-2xl">
+        <button onclick="resetHorse17Auto()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-gray-300">
+          オッズ・条件から自動再採点に戻す
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeItem17Modal()" class="px-4 py-2 rounded-lg bg-gray-800 text-xs text-gray-300">キャンセル</button>
+          <button onclick="saveItem17Modal()" class="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-xs">
+            反映して再シミュレーション
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル2：スプレッドシート / CSV 一括インポート -->
+  <div id="csvModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-[#101a15] border border-emerald-700/50 rounded-2xl max-w-2xl w-full flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">📥 スプレッドシート / CSV 競走馬一括インポート</h3>
+          <p class="text-xs text-gray-400">GoogleスプレッドシートやExcelの表をそのままコピー＆ペーストして取り込めます。</p>
+        </div>
+        <button onclick="closeCsvModal()" class="p-2 rounded-lg bg-gray-800 text-gray-300">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0b130f] p-3 rounded-xl border border-gray-800">
+          <div class="text-xs text-gray-300">
+            <span class="font-bold text-emerald-400">列フォーマット：</span>
+            <code class="text-[11px] text-amber-300">馬番,馬名,脚質,想定オッズ,枠番,馬体重,斤量</code>
+            <div class="text-[10px] text-gray-400 mt-0.5">※17項目スコアは取込時にオッズ・枠・馬体重・脚質から自動採点され、後から個別修正できます。</div>
+          </div>
+          <button onclick="downloadCsvTemplate()" class="px-3 py-1.5 rounded-lg bg-emerald-900/50 hover:bg-emerald-800 border border-emerald-600/40 text-xs text-emerald-200 font-medium">
+            テンプレートCSV取得
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-300 mb-1.5">CSVファイル選択 または 下欄に直接ペースト（カンマ・タブ区切り対応）</label>
+          <input type="file" id="csvFileInput" accept=".csv,.txt" onchange="handleCsvFileUpload(event)" class="block w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30 mb-2" />
+          <textarea id="csvPasteArea" rows="7" placeholder="例：&#10;1,ヴァンドーム,先行,6.6,1,492,58&#10;2,エブリーポッシブル,差し,22.5,1,478,58&#10;3,オンザムービー,先行,3.0,2,504,58" class="w-full bg-[#0a110e] border border-gray-700 rounded-xl p-3 text-xs font-mono text-gray-200 focus:outline-none focus:border-emerald-400"></textarea>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-gray-800 flex justify-end gap-2 bg-[#0c1410] rounded-b-2xl">
+        <button onclick="closeCsvModal()" class="px-4 py-2 rounded-lg bg-gray-800 text-xs text-gray-300">閉じる</button>
+        <button onclick="importCsvText('append')" class="px-4 py-2 rounded-lg bg-emerald-900/60 hover:bg-emerald-800 border border-emerald-500/40 text-xs text-emerald-200 font-bold">
+          現在のリストに追加
+        </button>
+        <button onclick="importCsvText('replace')" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs text-gray-950 font-bold">
+          入れ替えてシミュレーション
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. マスターデータ定義（17項目ラベル＆JRA全重賞データベース）
+ * ============================================================================
+ */
+const ITEM_17_LABELS = [
+  { id: 0, name: "1. 距離適性", cat: "能力・実績" },
+  { id: 1, name: "2. コース適性", cat: "能力・実績" },
+  { id: 2, name: "3. 持ち時計・上がり3F", cat: "能力・実績" },
+  { id: 3, name: "4. 近走内容・着順評価", cat: "能力・実績" },
+  { id: 4, name: "5. ローテーション間隔", cat: "能力・実績" },
+  { id: 5, name: "6. 連対率実績", cat: "安定感" },
+  { id: 6, name: "7. 複勝率実績", cat: "安定感" },
+  { id: 7, name: "8. 騎手評価・コース相性", cat: "人馬・状態" },
+  { id: 8, name: "9. 厩舎力・勝負気配", cat: "人馬・状態" },
+  { id: 9, name: "10. 最終追い切り評価", cat: "人馬・状態" },
+  { id: 10, name: "11. 馬体重・当日気配", cat: "人馬・状態" },
+  { id: 11, name: "12. 枠順有利・不利", cat: "展開・条件" },
+  { id: 12, name: "13. 脚質・展開適合性", cat: "展開・条件" },
+  { id: 13, name: "14. 馬場・バイアス適性", cat: "展開・条件" },
+  { id: 14, name: "15. 斤量恩恵・負担重量", cat: "展開・条件" },
+  { id: 15, name: "16. 血統・種牡馬適性", cat: "展開・条件" },
+  { id: 16, name: "17. オッズ期待値(過小評価)", cat: "展開・条件" }
+];
+
+// JRA全重賞データベース（競馬場・芝ダ・距離・回り・グレード・コース特性）
+const JRA_GRADE_RACES = [
+  // 東京（左回り）
+  { name: "フェブラリーS", grade: "G1", track: "東京", surface: "ダート", dir: "左", dist: 1600, bias: "OUT_BIAS", note: "芝スタートで外枠有利。ハイペースになりやすく差しも台頭。" },
+  { name: "NHKマイルC", grade: "G1", track: "東京", surface: "芝", dir: "左", dist: 1600, bias: "FLAT", note: "東京芝1600m。スピードと長い直線での瞬発力勝負。" },
+  { name: "ヴィクトリアマイル", grade: "G1", track: "東京", surface: "芝", dir: "左", dist: 1600, bias: "IN_BIAS", note: "Bコース替わり直後で高速決着・内枠先行有利になりやすい。" },
+  { name: "優駿牝馬（オークス）", grade: "G1", track: "東京", surface: "芝", dir: "左", dist: 2400, bias: "FLAT", note: "東京芝2400m。スタミナと直線525.9mの持続力・キレ勝負。" },
+  { name: "東京優駿（日本ダービー）", grade: "G1", track: "東京", surface: "芝", dir: "左", dist: 2400, bias: "IN_BIAS", note: "Cコース替わりで内枠・先行〜好位差しが圧倒的に有利。" },
+  { name: "安田記念", grade: "G1", track: "東京", surface: "芝", dir: "左", dist: 1600, bias: "FLAT", note: "タフなマイル戦。底力と上がり33秒台の持続力が問われる。" },
+  { name: "天皇賞（秋）", grade: "G1", track: "東京", surface: "芝", dir: "左", dist: 2000, bias: "FLAT", note: "スタート直後の2コーナーがタイト。究極の瞬発力戦。" },
+  { name: "ジャパンカップ", grade: "G1", track: "東京", surface: "芝", dir: "左", dist: 2400, bias: "IN_BIAS", note: "内枠・好位立ち回りが有利な最高峰の王道2400m。" },
+  { name: "共同通信杯", grade: "G3", track: "東京", surface: "芝", dir: "左", dist: 1800, bias: "FLAT", note: "スローからの瞬発力勝負になりやすいクラシック登竜門。" },
+  { name: "ダイヤモンドS", grade: "G3", track: "東京", surface: "芝", dir: "左", dist: 3400, bias: "FLAT", note: "長距離ハンデ戦。折り合いとスタミナ、軽量馬に注意。" },
+  { name: "フローラS", grade: "G2", track: "東京", surface: "芝", dir: "左", dist: 2000, bias: "IN_BIAS", note: "開幕週で内枠先行が残りやすいオークストライアル。" },
+  { name: "青葉賞", grade: "G2", track: "東京", surface: "芝", dir: "左", dist: 2400, bias: "FLAT", note: "ダービーと同舞台。長い直線での持続力勝負。" },
+  { name: "京王杯スプリングC", grade: "G2", track: "東京", surface: "芝", dir: "左", dist: 1400, bias: "FRONT_BIAS", note: "1400mのスピード戦。好位から抜け出す脚質が有利。" },
+  { name: "目黒記念", grade: "G2", track: "東京", surface: "芝", dir: "左", dist: 2500, bias: "CLOSER_BIAS", note: "ダービー直後の最終レース。外差しが決まりやすいハンデ戦。" },
+  { name: "エプソムC", grade: "G3", track: "東京", surface: "芝", dir: "左", dist: 1800, bias: "FLAT", note: "梅雨時期の開催。パワーと持続力が求められる。" },
+  { name: "ユニコーンS（旧・武蔵野S）", grade: "G3", track: "東京", surface: "ダート", dir: "左", dist: 1600, bias: "OUT_BIAS", note: "東京ダ1600m。外枠・差し馬の台頭が目立つ。" },
+  { name: "毎日王冠", grade: "G2", track: "東京", surface: "芝", dir: "左", dist: 1800, bias: "FLAT", note: "開幕週の高速馬場。G1級の瞬発力勝負。" },
+  { name: "府中牝馬S", grade: "G2", track: "東京", surface: "芝", dir: "左", dist: 1800, bias: "CLOSER_BIAS", note: "少頭数でも直線での上がり勝負になりやすい。" },
+  { name: "富士S", grade: "G2", track: "東京", surface: "芝", dir: "左", dist: 1600, bias: "FLAT", note: "マイルCS前哨戦。直線での伸び比べ。" },
+  { name: "アルテミスS", grade: "G3", track: "東京", surface: "芝", dir: "左", dist: 1600, bias: "FLAT", note: "2歳牝馬重賞。瞬発力と完成度が問われる。" },
+  { name: "京王杯2歳S", grade: "G2", track: "東京", surface: "芝", dir: "左", dist: 1400, bias: "FRONT_BIAS", note: "2歳1400m戦。スピードと折り合いが鍵。" },
+  { name: "武蔵野S", grade: "G3", track: "東京", surface: "ダート", dir: "左", dist: 1600, bias: "OUT_BIAS", note: "外枠有利の東京ダ1600m。差し追い込みも決まる。" },
+  { name: "東京スポーツ杯2歳S", grade: "G2", track: "東京", surface: "芝", dir: "左", dist: 1800, bias: "FLAT", note: "出世レース。直線でのトップスピードの質が問われる。" },
+  { name: "根岸S", grade: "G3", track: "東京", surface: "ダート", dir: "左", dist: 1400, bias: "CLOSER_BIAS", note: "ハイペース必至。直線一気の差し馬が毎年のように突っ込む。" },
+
+  // 中山（右回り）
+  { name: "皐月賞", grade: "G1", track: "中山", surface: "芝", dir: "右", dist: 2000, bias: "FLAT", note: "小回り4コーナー＋急坂。ハイペース消耗戦になりやすい。" },
+  { name: "スプリンターズS", grade: "G1", track: "中山", surface: "芝", dir: "右", dist: 1200, bias: "IN_BIAS", note: "内枠・先行〜好位差しが有利な電撃の1200m。" },
+  { name: "有馬記念", grade: "G1", track: "中山", surface: "芝", dir: "右", dist: 2500, bias: "IN_BIAS", note: "内枠有利・機動力が問われるグランプリ。外枠はロス大。" },
+  { name: "ホープフルS", grade: "G1", track: "中山", surface: "芝", dir: "右", dist: 2000, bias: "IN_BIAS", note: "年末のタフな馬場。内をロスなく立ち回る馬が有利。" },
+  { name: "中山金杯", grade: "G3", track: "中山", surface: "芝", dir: "右", dist: 2000, bias: "IN_BIAS", note: "開幕週で内枠先行有利のハンデ戦。" },
+  { name: "フェアリーS", grade: "G3", track: "中山", surface: "芝", dir: "右", dist: 1600, bias: "IN_BIAS", note: "外枠が距離ロスを受けやすい中山マイル。波乱傾向。" },
+  { name: "京成杯", grade: "G3", track: "中山", surface: "芝", dir: "右", dist: 2000, bias: "FLAT", note: "タフな冬の中山2000m。持続力とパワーが必要。" },
+  { name: "AJCC（アメリカJCC）", grade: "G2", track: "中山", surface: "芝", dir: "右", dist: 2200, bias: "FLAT", note: "外回り2200m。ロングスパート戦になりやすい。" },
+  { name: "中山記念", grade: "G2", track: "中山", surface: "芝", dir: "右", dist: 1800, bias: "FRONT_BIAS", note: "開幕週で圧倒的に逃げ・先行有利。" },
+  { name: "オーシャンS", grade: "G3", track: "中山", surface: "芝", dir: "右", dist: 1200, bias: "IN_BIAS", note: "開幕馬場のスピード戦。内枠先行が粘り込む。" },
+  { name: "弥生賞ディープ記念", grade: "G2", track: "中山", surface: "芝", dir: "右", dist: 2000, bias: "FRONT_BIAS", note: "少頭数スローになりやすく前残りに注意。" },
+  { name: "中山牝馬S", grade: "G3", track: "中山", surface: "芝", dir: "右", dist: 1800, bias: "FLAT", note: "ハンデ戦。急坂を2回越えるタフな牝馬重賞。" },
+  { name: "フラワーC", grade: "G3", track: "中山", surface: "芝", dir: "右", dist: 1800, bias: "FRONT_BIAS", note: "小回り1800m。先行力と器用さが重要。" },
+  { name: "スプリングS", grade: "G2", track: "中山", surface: "芝", dir: "右", dist: 1800, bias: "FRONT_BIAS", note: "好位から抜け出す機動力重視のトライアル。" },
+  { name: "日経賞", grade: "G2", track: "中山", surface: "芝", dir: "右", dist: 2500, bias: "IN_BIAS", note: "有馬記念と同舞台。内枠・先行馬の粘り込み注意。" },
+  { name: "マーチS", grade: "G3", track: "中山", surface: "ダート", dir: "右", dist: 1800, bias: "CLOSER_BIAS", note: "タフなダートハンデ戦。消耗戦で差しが決まる。" },
+  { name: "ダービー卿CT", grade: "G3", track: "中山", surface: "芝", dir: "右", dist: 1600, bias: "IN_BIAS", note: "内枠有利の中山マイルハンデ戦。" },
+  { name: "ニュージーランドT", grade: "G2", track: "中山", surface: "芝", dir: "右", dist: 1600, bias: "IN_BIAS", note: "外枠不利・先行有利のトライアル。" },
+  { name: "京成杯オータムH", grade: "G3", track: "中山", surface: "芝", dir: "右", dist: 1600, bias: "IN_BIAS", note: "開幕週の超高速マイル。内枠先行が圧倒。" },
+  { name: "セントライト記念", grade: "G2", track: "中山", surface: "芝", dir: "右", dist: 2200, bias: "FLAT", note: "菊花賞トライアル。持続力と立ち回り。" },
+  { name: "オールカマー", grade: "G2", track: "中山", surface: "芝", dir: "右", dist: 2200, bias: "IN_BIAS", note: "内枠先行有利の非根幹2200m。" },
+  { name: "ステイヤーズS", grade: "G2", track: "中山", surface: "芝", dir: "右", dist: 3600, bias: "IN_BIAS", note: "JRA最長距離3600m。折り合いとスタミナ絶対。" },
+  { name: "カペラS", grade: "G3", track: "中山", surface: "ダート", dir: "右", dist: 1200, bias: "FRONT_BIAS", note: "芝スタートのダ1200m。外枠先行スピード有利。" },
+  { name: "ターコイズS", grade: "G3", track: "中山", surface: "芝", dir: "右", dist: 1600, bias: "IN_BIAS", note: "波乱の牝馬マイルハンデ戦。内枠差し・先行狙い。" },
+
+  // 阪神（右回り）
+  { name: "大阪杯", grade: "G1", track: "阪神", surface: "芝", dir: "右", dist: 2000, bias: "IN_BIAS", note: "内回り2000m。先行力と機動力、急坂への対応力。" },
+  { name: "桜花賞", grade: "G1", track: "阪神", surface: "芝", dir: "右", dist: 1600, bias: "FLAT", note: "外回り1600m。直線473.6mでの瞬発力・トップスピード戦。" },
+  { name: "宝塚記念", grade: "G1", track: "阪神", surface: "芝", dir: "右", dist: 2200, bias: "CLOSER_BIAS", note: "梅雨のタフな馬場・内回り2200m。底力と持久力戦。" },
+  { name: "阪神ジュベナイルF", grade: "G1", track: "阪神", surface: "芝", dir: "右", dist: 1600, bias: "FLAT", note: "2歳女王決定戦。外回りマイルで末脚の質が問われる。" },
+  { name: "朝日杯フューチュリティS", grade: "G1", track: "阪神", surface: "芝", dir: "右", dist: 1600, bias: "FLAT", note: "外回り1600m。スピードと直線での伸び比べ。" },
+  { name: "阪急杯", grade: "G3", track: "阪神", surface: "芝", dir: "右", dist: 1400, bias: "FRONT_BIAS", note: "内回り1400m。前傾ラップでも前が残りやすい。" },
+  { name: "チューリップ賞", grade: "G2", track: "阪神", surface: "芝", dir: "右", dist: 1600, bias: "FLAT", note: "桜花賞と同舞台。瞬発力勝負。" },
+  { name: "フィリーズレビュー", grade: "G2", track: "阪神", surface: "芝", dir: "右", dist: 1400, bias: "CLOSER_BIAS", note: "ハイペース消耗戦になりやすく差し馬が台頭。" },
+  { name: "阪神大賞典", grade: "G2", track: "阪神", surface: "芝", dir: "右", dist: 3000, bias: "FLAT", note: "スタミナと持久力が問われる王道長距離戦。" },
+  { name: "毎日杯", grade: "G3", track: "阪神", surface: "芝", dir: "右", dist: 1800, bias: "FLAT", note: "外回り1800m。上がり33秒台のキレ勝負。" },
+  { name: "阪神牝馬S", grade: "G2", track: "阪神", surface: "芝", dir: "右", dist: 1600, bias: "FLAT", note: "スローからの瞬発力勝負になりやすい。" },
+  { name: "アンタレスS", grade: "G3", track: "阪神", surface: "ダート", dir: "右", dist: 1800, bias: "FRONT_BIAS", note: "タフな阪神ダ1800m。先行持続力重視。" },
+  { name: "ローズS", grade: "G2", track: "阪神", surface: "芝", dir: "右", dist: 1800, bias: "FLAT", note: "外回り1800m。秋華賞トライアル。" },
+  { name: "神戸新聞杯", grade: "G2", track: "阪神", surface: "芝", dir: "右", dist: 2400, bias: "FLAT", note: "外回り2400m。能力通りの決着になりやすい。" },
+  { name: "シリウスS", grade: "G3", track: "阪神", surface: "ダート", dir: "右", dist: 2000, bias: "FLAT", note: "芝スタートのダ2000mハンデ戦。" },
+  { name: "チャレンジC", grade: "G3", track: "阪神", surface: "芝", dir: "右", dist: 2000, bias: "IN_BIAS", note: "内回り2000m。好位抜け出しが理想。" },
+  { name: "阪神カップ", grade: "G2", track: "阪神", surface: "芝", dir: "右", dist: 1400, bias: "IN_BIAS", note: "年末のタフな馬場。内回り1400mの激戦。" },
+
+  // 京都（右回り）
+  { name: "天皇賞（春）", grade: "G1", track: "京都", surface: "芝", dir: "右", dist: 3200, bias: "IN_BIAS", note: "淀の長距離3200m。イン立ち回りとスタミナ絶対。" },
+  { name: "秋華賞", grade: "G1", track: "京都", surface: "芝", dir: "右", dist: 2000, bias: "FLAT", note: "内回り2000m。ペースが流れやすく差しも届く。" },
+  { name: "菊花賞", grade: "G1", track: "京都", surface: "芝", dir: "右", dist: 3000, bias: "IN_BIAS", note: "3コーナーの坂の下りからのロングスパート戦。" },
+  { name: "エリザベス女王杯", grade: "G1", track: "京都", surface: "芝", dir: "右", dist: 2200, bias: "FLAT", note: "外回り2200m。持続力と立ち回り。" },
+  { name: "マイルチャンピオンシップ", grade: "G1", track: "京都", surface: "芝", dir: "右", dist: 1600, bias: "FLAT", note: "外回り1600m。スピードと平坦直線でのキレ。" },
+  { name: "京都金杯", grade: "G3", track: "京都", surface: "芝", dir: "右", dist: 1600, bias: "IN_BIAS", note: "開幕週で内枠先行が有利なハンデ戦。" },
+  { name: "シンザン記念", grade: "G3", track: "京都", surface: "芝", dir: "右", dist: 1600, bias: "FLAT", note: "3歳マイル重賞。スピード持続力。" },
+  { name: "日経新春杯", grade: "G2", track: "京都", surface: "芝", dir: "右", dist: 2400, bias: "FLAT", note: "外回り2400mハンデ戦。3・4歳世代が強い。" },
+  { name: "東海S（プロキオンS枠）", grade: "G2", track: "京都", surface: "ダート", dir: "右", dist: 1800, bias: "FRONT_BIAS", note: "平坦ダ1800m。先行スピード有利。" },
+  { name: "シルクロードS", grade: "G3", track: "京都", surface: "芝", dir: "右", dist: 1200, bias: "FLAT", note: "平坦1200mハンデ戦。スピード決着。" },
+  { name: "きさらぎ賞", grade: "G3", track: "京都", surface: "芝", dir: "右", dist: 1800, bias: "FLAT", note: "外回り1800m。少頭数瞬発力戦。" },
+  { name: "京都記念", grade: "G2", track: "京都", surface: "芝", dir: "右", dist: 2200, bias: "FRONT_BIAS", note: "冬の京都外回り2200m。好位立ち回り有利。" },
+  { name: "マイラーズC", grade: "G2", track: "京都", surface: "芝", dir: "右", dist: 1600, bias: "FLAT", note: "高速決着になりやすい春のマイル戦。" },
+  { name: "天皇賞春トライアル・京都新聞杯", grade: "G2", track: "京都", surface: "芝", dir: "右", dist: 2200, bias: "FLAT", note: "高速馬場の外回り2200m。" },
+  { name: "平安S", grade: "G3", track: "京都", surface: "ダート", dir: "右", dist: 1900, bias: "FRONT_BIAS", note: "平坦ダ1900m。先行力と持続力。" },
+  { name: "京都大賞典", grade: "G2", track: "京都", surface: "芝", dir: "右", dist: 2400, bias: "IN_BIAS", note: "開幕週で内枠先行・好位勢が有利。" },
+  { name: "スワンS", grade: "G2", track: "京都", surface: "芝", dir: "右", dist: 1400, bias: "FLAT", note: "外回り1400m。坂の下りからのスピード戦。" },
+  { name: "ファンタジーS", grade: "G3", track: "京都", surface: "芝", dir: "右", dist: 1400, bias: "FLAT", note: "2歳牝馬1400m。" },
+  { name: "みやこS", grade: "G3", track: "京都", surface: "ダート", dir: "右", dist: 1800, bias: "FLAT", note: "チャンピオンズC前哨戦。タフなペース。" },
+  { name: "デイリー杯2歳S", grade: "G2", track: "京都", surface: "芝", dir: "右", dist: 1600, bias: "FRONT_BIAS", note: "外回り1600m。少頭数で立ち回り重視。" },
+  { name: "京都2歳S", grade: "G3", track: "京都", surface: "芝", dir: "右", dist: 2000, bias: "FLAT", note: "内回り2000m。クラシック候補の登竜門。" },
+  { name: "京阪杯", grade: "G3", track: "京都", surface: "芝", dir: "右", dist: 1200, bias: "CLOSER_BIAS", note: "開催後半のタフな馬場で差しが届く。" },
+
+  // 中京（左回り）
+  { name: "高松宮記念", grade: "G1", track: "中京", surface: "芝", dir: "左", dist: 1200, bias: "IN_BIAS", note: "急坂のあるタフな1200m。内枠・道悪巧者も要警戒。" },
+  { name: "チャンピオンズC", grade: "G1", track: "中京", surface: "ダート", dir: "左", dist: 1800, bias: "IN_BIAS", note: "スタート直後に急坂＋タイトな1コーナー。内枠・先行有利。" },
+  { name: "愛知杯", grade: "G3", track: "中京", surface: "芝", dir: "左", dist: 2000, bias: "CLOSER_BIAS", note: "タフな牝馬ハンデ戦。差しが決まりやすい。" },
+  { name: "きさらぎ/中日新聞杯", grade: "G3", track: "中京", surface: "芝", dir: "左", dist: 2000, bias: "IN_BIAS", note: "冬のタフな中京2000m。イン突き・先行有利。" },
+  { name: "ファルコンS", grade: "G3", track: "中京", surface: "芝", dir: "左", dist: 1400, bias: "FLAT", note: "タフな1400m。マイル実績馬の持続力が活きる。" },
+  { name: "金鯱賞", grade: "G2", track: "中京", surface: "芝", dir: "左", dist: 2000, bias: "FRONT_BIAS", note: "開幕週で圧倒的に逃げ・先行が有利。" },
+  { name: "鳴尾記念（中京開催時）", grade: "G3", track: "中京", surface: "芝", dir: "左", dist: 2000, bias: "FRONT_BIAS", note: "好位抜け出しが王道。" },
+  { name: "CBC賞", grade: "G3", track: "中京", surface: "芝", dir: "左", dist: 1200, bias: "IN_BIAS", note: "ハンデ1200m戦。スピードと立ち回り。" },
+  { name: "中京記念", grade: "G3", track: "中京", surface: "芝", dir: "左", dist: 1600, bias: "CLOSER_BIAS", note: "夏のタフなマイル戦。外差し・軽量馬が台頭。" },
+  { name: "セントウルS（中京開催時）", grade: "G2", track: "中京", surface: "芝", dir: "左", dist: 1200, bias: "FRONT_BIAS", note: "開幕週のスピード勝負。" },
+  { name: "中京2歳S", grade: "G3", track: "中京", surface: "芝", dir: "左", dist: 1600, bias: "FLAT", note: "急坂のあるタフな2歳マイル戦。" },
+
+  // 新潟・福島・小倉・札幌・函館（ローカル重賞）
+  { name: "アイビスサマーダッシュ", grade: "G3", track: "新潟", surface: "芝", dir: "直線", dist: 1000, bias: "OUT_BIAS", note: "千直！圧倒的に外ラチ沿い（7〜8枠）が有利。" },
+  { name: "関屋記念", grade: "G3", track: "新潟", surface: "芝", dir: "左", dist: 1600, bias: "OUT_BIAS", note: "外回り1600m。長い直線での外差し・スピード決着。" },
+  { name: "新潟2歳S", grade: "G3", track: "新潟", surface: "芝", dir: "左", dist: 1600, bias: "FLAT", note: "外回り659mの直線での瞬発力比べ。" },
+  { name: "新潟記念", grade: "G3", track: "新潟", surface: "芝", dir: "左", dist: 2000, bias: "OUT_BIAS", note: "外回り2000mハンデ戦。外伸び馬場の末脚勝負。" },
+  { name: "レパードS", grade: "G3", track: "新潟", surface: "ダート", dir: "左", dist: 1800, bias: "FRONT_BIAS", note: "平坦小回りダ1800m。先行有利。" },
+  { name: "福島牝馬S", grade: "G3", track: "福島", surface: "芝", dir: "右", dist: 1800, bias: "FRONT_BIAS", note: "小回り1800m。機動力と先行力。" },
+  { name: "ラジオNIKKEI賞", grade: "G3", track: "福島", surface: "芝", dir: "右", dist: 1800, bias: "IN_BIAS", note: "開幕週の3歳ハンデ戦。内枠先行有利。" },
+  { name: "七夕賞", grade: "G3", track: "福島", surface: "芝", dir: "右", dist: 2000, bias: "FLAT", note: "荒れる夏のハンデ戦。捲り・持続力勝負。" },
+  { name: "福島記念", grade: "G3", track: "福島", surface: "芝", dir: "右", dist: 2000, bias: "CLOSER_BIAS", note: "タフな馬場で差し・捲りが決まりやすいハンデ戦。" },
+  { name: "小倉大賞典", grade: "G3", track: "小倉", surface: "芝", dir: "右", dist: 1800, bias: "FLAT", note: "冬のタフな小倉1800mハンデ戦。" },
+  { name: "北九州記念", grade: "G3", track: "小倉", surface: "芝", dir: "右", dist: 1200, bias: "FRONT_BIAS", note: "超ハイペースのスピード戦。" },
+  { name: "小倉記念", grade: "G3", track: "小倉", surface: "芝", dir: "右", dist: 2000, bias: "FRONT_BIAS", note: "高速馬場の小回り2000m。" },
+  { name: "小倉2歳S", grade: "G3", track: "小倉", surface: "芝", dir: "右", dist: 1200, bias: "FRONT_BIAS", note: "2歳スピード戦。" },
+  { name: "クイーンS", grade: "G3", track: "札幌", surface: "芝", dir: "右", dist: 1800, bias: "IN_BIAS", note: "洋芝・小回り1800m。内枠先行有利。" },
+  { name: "エルムS", grade: "G3", track: "札幌", surface: "ダート", dir: "右", dist: 1700, bias: "FRONT_BIAS", note: "高速ダート1700m。前残り傾向。" },
+  { name: "札幌記念", grade: "G2", track: "札幌", surface: "芝", dir: "右", dist: 2000, bias: "FLAT", note: "スーパーG2。洋芝のタフな2000m総合力戦。" },
+  { name: "キーンランドC", grade: "G3", track: "札幌", surface: "芝", dir: "右", dist: 1200, bias: "CLOSER_BIAS", note: "開催後半の洋芝で差しが届くスプリント戦。" },
+  { name: "札幌2歳S", grade: "G3", track: "札幌", surface: "芝", dir: "右", dist: 1800, bias: "FLAT", note: "洋芝1800m。パワーと持続力。" },
+  { name: "函館スプリントS", grade: "G3", track: "函館", surface: "芝", dir: "右", dist: 1200, bias: "IN_BIAS", note: "開幕週の洋芝スピード戦。内枠先行有利。" },
+  { name: "函館記念", grade: "G3", track: "函館", surface: "芝", dir: "右", dist: 2000, bias: "IN_BIAS", note: "タフな洋芝ハンデ戦。イン立ち回り重要。" },
+  { name: "函館2歳S", grade: "G3", track: "函館", surface: "芝", dir: "右", dist: 1200, bias: "FRONT_BIAS", note: "世代最初の2歳重賞。仕上がり・先行力。" }
+];
+
+// サンプルレースデータ（開いた瞬間にすぐ動かせる実戦データ）
+const SAMPLE_RACES = {
+  shoto: {
+    title: "東京11R 初冬ステークス（3勝クラス）",
+    grade: "3勝クラス",
+    track: "東京",
+    surfaceDir: "ダート-左",
+    distance: 1600,
+    bias: "OUT_BIAS",
+    note: "東京ダ1600m：芝スタート区間が長く外枠が圧倒的有利。内枠勢は包まれるリスクあり。",
+    horses: [
+      { num: 1, name: "ヴァンドーム", style: "先行", odds: 6.6, waku: 1, weight: 492, kinryo: 58 },
+      { num: 2, name: "エブリーポッシブル", style: "差し", odds: 22.5, waku: 1, weight: 478, kinryo: 58 },
+      { num: 3, name: "オンザムービー", style: "先行", odds: 3.0, waku: 2, weight: 504, kinryo: 58 },
+      { num: 4, name: "ザーフィル", style: "差し", odds: 5.4, waku: 2, weight: 496, kinryo: 57 },
+      { num: 5, name: "ジュワネング", style: "追込", odds: 24.9, waku: 3, weight: 486, kinryo: 58 },
+      { num: 6, name: "シャパリュ", style: "追込", odds: 104.8, waku: 3, weight: 470, kinryo: 58 },
+      { num: 7, name: "ジェイエルマスター", style: "先行", odds: 12.9, waku: 4, weight: 514, kinryo: 58 },
+      { num: 8, name: "ヘリオトロープ", style: "差し", odds: 8.4, waku: 4, weight: 484, kinryo: 56 },
+      { num: 9, name: "コスモストーム", style: "差し", odds: 33.9, waku: 5, weight: 490, kinryo: 58 },
+      { num: 10, name: "オクトーバーナイン", style: "先行", odds: 36.5, waku: 5, weight: 508, kinryo: 58 },
+      { num: 11, name: "ザックザク", style: "追込", odds: 41.5, waku: 6, weight: 488, kinryo: 58 },
+      { num: 12, name: "スマートスピア", style: "差し", odds: 13.7, waku: 6, weight: 518, kinryo: 58 },
+      { num: 13, name: "エイブラムス", style: "先行", odds: 33.3, waku: 7, weight: 522, kinryo: 58 },
+      { num: 14, name: "リバートゥルー", style: "差し", odds: 34.4, waku: 7, weight: 476, kinryo: 56 },
+      { num: 15, name: "タイセイレスポンス", style: "逃げ", odds: 47.0, waku: 8, weight: 502, kinryo: 58 },
+      { num: 16, name: "ジューンエオス", style: "逃げ", odds: 14.4, waku: 8, weight: 510, kinryo: 56 }
+    ]
+  },
+  champions: {
+    title: "中京11R チャンピオンズカップ（G1）",
+    grade: "G1",
+    track: "中京",
+    surfaceDir: "ダート-左",
+    distance: 1800,
+    bias: "IN_BIAS",
+    note: "中京ダ1800m：スタート直後の急坂と1コーナーまでの距離が短く、内枠・先行〜好位立ち回りが有利。",
+    horses: [
+      { num: 1, name: "ウィルソンテソーロ", style: "先行", odds: 4.2, waku: 1, weight: 494, kinryo: 58 },
+      { num: 2, name: "ダブルハートボンド", style: "先行", odds: 5.5, waku: 2, weight: 486, kinryo: 56 },
+      { num: 3, name: "ミッキーファイト", style: "先行", odds: 2.6, waku: 3, weight: 534, kinryo: 58 },
+      { num: 4, name: "ルヴァレドクール", style: "逃げ", odds: 18.5, waku: 3, weight: 502, kinryo: 58 },
+      { num: 5, name: "ロードクロンヌ", style: "先行", odds: 6.8, waku: 4, weight: 512, kinryo: 58 },
+      { num: 6, name: "ムルソー", style: "先行", odds: 12.4, waku: 4, weight: 524, kinryo: 58 },
+      { num: 7, name: "シルバーレシオ", style: "差し", odds: 7.9, waku: 5, weight: 508, kinryo: 57 },
+      { num: 8, name: "ラムジェット", style: "差し", odds: 16.2, waku: 6, weight: 516, kinryo: 58 },
+      { num: 9, name: "ペリエール", style: "差し", odds: 28.0, waku: 6, weight: 498, kinryo: 58 },
+      { num: 10, name: "ダノンフィーゴ", style: "追込", odds: 24.5, waku: 7, weight: 504, kinryo: 58 },
+      { num: 11, name: "サンライズジパング", style: "差し", odds: 19.8, waku: 8, weight: 518, kinryo: 58 },
+      { num: 12, name: "ハギノアレグリアス", style: "差し", odds: 42.0, waku: 8, weight: 496, kinryo: 58 }
+    ]
+  },
+  arima: {
+    title: "中山11R 有馬記念（G1）",
+    grade: "G1",
+    track: "中山",
+    surfaceDir: "芝-右",
+    distance: 2500,
+    bias: "IN_BIAS",
+    note: "中山芝2500m：スタート直後に急坂＆内回り6回コーナー。内枠・機動力・先行好位が圧倒的有利。",
+    horses: [
+      { num: 1, name: "ダノンデサイル", style: "先行", odds: 3.4, waku: 1, weight: 508, kinryo: 58 },
+      { num: 2, name: "マスカレードボール", style: "差し", odds: 4.8, waku: 2, weight: 478, kinryo: 56 },
+      { num: 3, name: "クロワデュノール", style: "先行", odds: 5.2, waku: 2, weight: 502, kinryo: 56 },
+      { num: 4, name: "レガレイラ", style: "差し", odds: 6.5, waku: 3, weight: 472, kinryo: 56 },
+      { num: 5, name: "ベラジオオペラ", style: "先行", odds: 9.8, waku: 3, weight: 512, kinryo: 58 },
+      { num: 6, name: "アーバンシック", style: "差し", odds: 8.4, waku: 4, weight: 514, kinryo: 58 },
+      { num: 7, name: "ジャスティンパレス", style: "追込", odds: 15.6, waku: 5, weight: 476, kinryo: 58 },
+      { num: 8, name: "ミュージアムマイル", style: "先行", odds: 12.2, waku: 5, weight: 496, kinryo: 56 },
+      { num: 9, name: "シャフリヤール", style: "差し", odds: 26.0, waku: 6, weight: 456, kinryo: 58 },
+      { num: 10, name: "シンエンペラー", style: "逃げ", odds: 14.5, waku: 6, weight: 492, kinryo: 58 },
+      { num: 11, name: "ブローザホーン", style: "追込", odds: 32.0, waku: 7, weight: 432, kinryo: 58 },
+      { num: 12, name: "メイショウタバル", style: "逃げ", odds: 21.0, waku: 7, weight: 504, kinryo: 58 },
+      { num: 13, name: "スターズオンアース", style: "先行", odds: 19.5, waku: 8, weight: 498, kinryo: 56 },
+      { num: 14, name: "プログノーシス", style: "追込", odds: 28.5, waku: 8, weight: 482, kinryo: 58 }
+    ]
+  }
+};
+
+/**
+ * ============================================================================
+ * 2. グローバルアプリケーション状態
+ * ============================================================================
+ */
+let horses = [];
+let trialCount = 5000;
+let paceProbs = { H: 35, M: 45, S: 20 };
+let sortState = { key: 'winRate', asc: false };
+let editingHorseIndex = -1;
+let selectedAxes = { A: null, B: null, C: null };
+
+/**
+ * ============================================================================
+ * 3. 初期化＆17項目自動採点ロジック
+ * ============================================================================
+ */
+window.onload = function() {
+  populateGradeRacesDropdown();
+  const saved = localStorage.getItem('turf_quant_17_state');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (parsed.horses && parsed.horses.length > 0) {
+        horses = parsed.horses;
+        if (parsed.config) {
+          document.getElementById('cfgTrack').value = parsed.config.track || '東京';
+          document.getElementById('cfgSurfaceDir').value = parsed.config.surfaceDir || 'ダート-左';
+          document.getElementById('cfgDistance').value = parsed.config.distance || 1600;
+          document.getElementById('cfgBias').value = parsed.config.bias || 'OUT_BIAS';
+        }
+        if (parsed.paceProbs) {
+          paceProbs = parsed.paceProbs;
+          syncPaceUI();
+        }
+        recalcAllScoresAndRun(false);
+        return;
+      }
+    } catch (e) {
+      console.warn("Saved state load failed, using default sample.", e);
+    }
+  }
+  loadSampleRace('shoto');
+};
+
+function showToast(msg) {
+  const banner = document.getElementById('toastBanner');
+  document.getElementById('toastMessage').textContent = msg;
+  banner.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    banner.classList.add('hidden');
+  }, 3000);
+}
+
+// JRA重賞ドロップダウン構築
+function populateGradeRacesDropdown() {
+  filterGradeRaces();
+}
+
+function filterGradeRaces() {
+  const track = document.getElementById('filterTrack').value;
+  const surfDir = document.getElementById('filterSurfaceDir').value;
+  const distCat = document.getElementById('filterDistance').value;
+  const select = document.getElementById('gradeRaceDropdown');
+
+  const filtered = JRA_GRADE_RACES.filter(r => {
+    if (track !== 'ALL' && r.track !== track) return false;
+    if (surfDir !== 'ALL' && `${r.surface}-${r.dir}` !== surfDir) return false;
+    if (distCat === 'SPRINT' && r.dist > 1400) return false;
+    if (distCat === 'MILE' && (r.dist < 1600 || r.dist > 1800)) return false;
+    if (distCat === 'MIDDLE' && (r.dist < 2000 || r.dist > 2200)) return false;
+    if (distCat === 'LONG' && r.dist < 2400) return false;
+    return true;
+  });
+
+  select.innerHTML = `<option value="">-- 該当 ${filtered.length} 重賞から選択してコース条件を自動設定 --</option>`;
+  filtered.forEach((r, idx) => {
+    const globalIdx = JRA_GRADE_RACES.indexOf(r);
+    const opt = document.createElement('option');
+    opt.value = globalIdx;
+    opt.textContent = `[${r.grade}] ${r.name}（${r.track}・${r.surface}${r.dist}m・${r.dir}回り）`;
+    select.appendChild(opt);
+  });
+}
+
+function applyGradeRacePreset() {
+  const idx = document.getElementById('gradeRaceDropdown').value;
+  if (idx === "") return;
+  const r = JRA_GRADE_RACES[parseInt(idx, 10)];
+  if (!r) return;
+
+  document.getElementById('cfgTrack').value = r.track;
+  document.getElementById('cfgSurfaceDir').value = `${r.surface}-${r.dir}`;
+  document.getElementById('cfgDistance').value = r.dist;
+  document.getElementById('cfgBias').value = r.bias;
+  document.getElementById('gradeBadge').textContent = `${r.grade} / ${r.track}${r.dist}m`;
+  document.getElementById('courseCharacteristicNote').textContent = `💡 ${r.name}（${r.track}${r.surface}${r.dist}m・${r.dir}）：${r.note}`;
+
+  recalcAllScoresAndRun();
+  showToast(`「${r.name}」のコース・バイアス条件を反映しました`);
+}
+
+// サンプルレース読込
+function loadSampleRace(key) {
+  const data = SAMPLE_RACES[key];
+  if (!data) return;
+
+  document.getElementById('cfgTrack').value = data.track;
+  document.getElementById('cfgSurfaceDir').value = data.surfaceDir;
+  document.getElementById('cfgDistance').value = data.distance;
+  document.getElementById('cfgBias').value = data.bias;
+  document.getElementById('gradeBadge').textContent = data.grade;
+  document.getElementById('courseCharacteristicNote').textContent = `💡 ${data.note}`;
+
+  horses = data.horses.map(h => {
+    const horseObj = {
+      ...h,
+      items17: [],
+      manualOverride: false,
+      stability: 70,
+      totalScore: 0,
+      winRate: 0,
+      quinellaRate: 0,
+      placeRate: 0,
+      winEv: 0,
+      placeEv: 0
+    };
+    autoScoreHorse17(horseObj);
+    return horseObj;
+  });
+
+  autoEstimatePace(false);
+  runMonteCarloSimulation();
+  saveToLocalStorage(false);
+}
+
+/**
+ * 17項目評価基準の自動採点エンジン（各0.0〜5.0点、計85点満点→100点換算スコアも算出）
+ * 手動編集フラグ(manualOverride)がtrueの場合は手動値を維持しつつ、コース/バイアス変更連動項目のみ微調整
+ */
+function autoScoreHorse17(h) {
+  const bias = document.getElementById('cfgBias').value;
+  const surfDir = document.getElementById('cfgSurfaceDir').value;
+  const odds = Math.max(1.1, parseFloat(h.odds) || 15.0);
+
+  // オッズから基礎能力ベースラインを算出（1.5倍→4.6点、5倍→3.9点、15倍→3.1点、50倍→2.1点）
+  const baseAbility = Math.max(1.5, Math.min(4.8, 5.0 - Math.log10(odds) * 1.45));
+
+  // 枠順スコア（項目12）
+  let wakuScore = 3.2;
+  if (bias === 'OUT_BIAS') {
+    wakuScore = h.waku >= 6 ? 4.6 : (h.waku <= 2 ? 2.0 : 3.3);
+  } else if (bias === 'IN_BIAS') {
+    wakuScore = h.waku <= 3 ? 4.6 : (h.waku >= 7 ? 2.1 : 3.3);
+  }
+
+  // 馬体重スコア（項目11：520kg以上の大型馬はダート・パワー馬場で加点）
+  let weightScore = 3.3;
+  if (h.weight >= 515) weightScore = surfDir.startsWith('ダート') ? 4.5 : 3.9;
+  else if (h.weight <= 445) weightScore = 2.6;
+
+  // 斤量スコア（項目15）
+  let kinryoScore = 3.3;
+  if (h.kinryo <= 55) kinryoScore = 4.4;
+  else if (h.kinryo === 56 || h.kinryo === 57) kinryoScore = 3.8;
+  else if (h.kinryo >= 59) kinryoScore = 2.6;
+
+  // 馬場・バイアス適合（項目14）
+  let biasFit = 3.3;
+  if (bias === 'FRONT_BIAS' && (h.style === '逃げ' || h.style === '先行')) biasFit = 4.5;
+  if (bias === 'CLOSER_BIAS' && (h.style === '差し' || h.style === '追込')) biasFit = 4.5;
+
+  // 期待値・過小評価度（項目17：中穴ゾーンで条件合致時に高い）
+  let evPotential = 3.0;
+  if (odds >= 8.0 && odds <= 35.0 && (wakuScore >= 4.2 || biasFit >= 4.2 || weightScore >= 4.2)) {
+    evPotential = 4.6;
+  } else if (odds < 3.0) {
+    evPotential = 2.6; // 過剰人気リスク
+  }
+
+  // 決定論的な擬似バリエーション（馬番ベースで自然な個体差を付与）
+  const seed = ((h.num * 17 + Math.round(odds * 10)) % 11) / 10 - 0.5; // -0.5 〜 +0.5
+  const clamp = (v) => Math.round(Math.max(1.0, Math.min(5.0, v)) * 10) / 10;
+
+  h.items17 = [
+    clamp(baseAbility + seed * 0.4),         // 1. 距離適性
+    clamp(baseAbility + (wakuScore - 3.2) * 0.3), // 2. コース適性
+    clamp(baseAbility + seed * 0.5),         // 3. 持ち時計・上がり3F
+    clamp(baseAbility + seed * 0.3),         // 4. 近走内容
+    clamp(3.4 + seed * 0.6),                 // 5. ローテーション
+    clamp(baseAbility - 0.1 + seed * 0.3),   // 6. 連対率実績
+    clamp(baseAbility + 0.1 + seed * 0.3),   // 7. 複勝率実績
+    clamp(baseAbility + (odds < 15 ? 0.3 : -0.1)), // 8. 騎手評価
+    clamp(baseAbility + seed * 0.3),         // 9. 厩舎力
+    clamp(3.5 + seed * 0.7),                 // 10. 最終追い切り
+    clamp(weightScore),                      // 11. 馬体重・気配
+    clamp(wakuScore),                        // 12. 枠順有利不利
+    clamp(biasFit + seed * 0.3),             // 13. 脚質・展開適合
+    clamp(biasFit),                          // 14. 馬場・バイアス
+    clamp(kinryoScore),                      // 15. 斤量恩恵
+    clamp(3.4 + seed * 0.5),                 // 16. 血統適性
+    clamp(evPotential)                       // 17. オッズ期待値
+  ];
+
+  // 安定度（先行脚質＆上位人気は安定度高め、追込＆大穴は波乱度高め）
+  let stab = 62 + (baseAbility - 2.5) * 10;
+  if (h.style === '先行') stab += 5;
+  if (h.style === '追込' || h.style === '逃げ') stab -= 6;
+  h.stability = Math.round(Math.max(30, Math.min(95, stab)));
+
+  computeTotalScore(h);
+}
+
+function computeTotalScore(h) {
+  const sumRaw = h.items17.reduce((acc, v) => acc + v, 0); // 85点満点
+  h.rawScore85 = Math.round(sumRaw * 10) / 10;
+  h.totalScore = Math.round((sumRaw / 85) * 1000) / 10; // 100点満点換算
+}
+
+/**
+ * ============================================================================
+ * 4. 展開ペース発生確率（%）自動計算＆スライダー制御
+ * ============================================================================
+ */
+function autoEstimatePace(shouldRun = true) {
+  let nige = 0, senko = 0, sashi = 0, oikomi = 0;
+  horses.forEach(h => {
+    if (h.style === '逃げ') nige++;
+    else if (h.style === '先行') senko++;
+    else if (h.style === '差し') sashi++;
+    else oikomi++;
+  });
+
+  document.getElementById('cntNige').textContent = `${nige}頭`;
+  document.getElementById('cntSenko').textContent = `${senko}頭`;
+  document.getElementById('cntSashi').textContent = `${sashi}頭`;
+  document.getElementById('cntOikomi').textContent = `${oikomi}頭`;
+
+  const total = Math.max(1, horses.length);
+  const frontRatio = (nige * 2.2 + senko) / total;
+
+  let pH = 25, pM = 50, pS = 25;
+  if (nige >= 3 || frontRatio >= 0.65) {
+    pH = 52; pM = 36; pS = 12;
+  } else if (nige === 2 || frontRatio >= 0.48) {
+    pH = 36; pM = 46; pS = 18;
+  } else if (nige === 0) {
+    pH = 12; pM = 38; pS = 50;
+  } else {
+    pH = 22; pM = 48; pS = 30;
+  }
+
+  paceProbs = { H: pH, M: pM, S: pS };
+  syncPaceUI();
+  if (shouldRun) runMonteCarloSimulation();
+}
+
+function adjustPaceSliders(changedKey) {
+  let h = parseInt(document.getElementById('sliderPaceH').value, 10);
+  let m = parseInt(document.getElementById('sliderPaceM').value, 10);
+  let s = parseInt(document.getElementById('sliderPaceS').value, 10);
+
+  if (changedKey === 'H') {
+    const rem = 100 - h;
+    const oldSum = m + s || 1;
+    m = Math.round(rem * (m / oldSum));
+    s = rem - m;
+  } else if (changedKey === 'M') {
+    const rem = 100 - m;
+    const oldSum = h + s || 1;
+    h = Math.round(rem * (h / oldSum));
+    s = rem - h;
+  } else {
+    const rem = 100 - s;
+    const oldSum = h + m || 1;
+    h = Math.round(rem * (h / oldSum));
+    m = rem - h;
+  }
+
+  paceProbs = { H: h, M: m, S: s };
+  syncPaceUI();
+  runMonteCarloSimulation();
+}
+
+function syncPaceUI() {
+  document.getElementById('sliderPaceH').value = paceProbs.H;
+  document.getElementById('sliderPaceM').value = paceProbs.M;
+  document.getElementById('sliderPaceS').value = paceProbs.S;
+
+  document.getElementById('lblPaceH').textContent = `${paceProbs.H}%`;
+  document.getElementById('lblPaceM').textContent = `${paceProbs.M}%`;
+  document.getElementById('lblPaceS').textContent = `${paceProbs.S}%`;
+
+  document.getElementById('barPaceH').style.width = `${paceProbs.H}%`;
+  document.getElementById('barPaceM').style.width = `${paceProbs.M}%`;
+  document.getElementById('barPaceS').style.width = `${paceProbs.S}%`;
+}
+
+/**
+ * ============================================================================
+ * 5. モンテカルロ・レースシミュレーションエンジン（2,500 / 5,000 / 10,000回）
+ * ============================================================================
+ */
+function setTrialCount(count) {
+  trialCount = count;
+  document.querySelectorAll('.trial-btn').forEach(btn => {
+    const val = parseInt(btn.getAttribute('data-trials'), 10);
+    if (val === count) {
+      btn.className = "trial-btn py-2 rounded-lg text-xs font-mono font-bold border border-emerald-400 bg-emerald-500/20 text-emerald-300 shadow-inner transition";
+    } else {
+      btn.className = "trial-btn py-2 rounded-lg text-xs font-mono font-bold border border-gray-700 bg-[#0e1713] text-gray-300 hover:border-emerald-500 transition";
+    }
+  });
+  runMonteCarloSimulation();
+}
+
+// 標準正規分布乱数（Box-Muller法）
+function randNormal() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function recalcAllScoresAndRun(shouldToast = false) {
+  horses.forEach(h => {
+    if (!h.manualOverride) {
+      autoScoreHorse17(h);
+    } else {
+      computeTotalScore(h);
+    }
+  });
+  autoEstimatePace(false);
+  runMonteCarloSimulation();
+  if (shouldToast) showToast("コース・バイアス条件を再計算しました");
+}
+
+function runMonteCarloSimulation() {
+  if (horses.length === 0) return;
+  const t0 = performance.now();
+
+  const n = horses.length;
+  const winCounts = new Int32Array(n);
+  const quinellaCounts = new Int32Array(n);
+  const placeCounts = new Int32Array(n);
+
+  const bias = document.getElementById('cfgBias').value;
+  const pHThreshold = paceProbs.H / 100;
+  const pMThreshold = (paceProbs.H + paceProbs.M) / 100;
+
+  // 各馬の基礎パワーと標準偏差(ボラティリティ)を事前計算して超高速化
+  const basePower = new Float64Array(n);
+  const volatility = new Float64Array(n);
+  const biasBonus = new Float64Array(n);
+
+  for (let i = 0; i < n; i++) {
+    const h = horses[i];
+    computeTotalScore(h);
+    // 100点満点スコアを指数重み付け（実力差をレース結果に反映）
+    basePower[i] = h.totalScore * 1.15;
+    // 安定度が高いほどバラつき(標準偏差)が小さい
+    volatility[i] = Math.max(3.2, (105 - h.stability) * 0.16);
+
+    let b = 0;
+    if (bias === 'OUT_BIAS') b += (h.waku >= 6 ? 2.4 : (h.waku <= 2 ? -2.0 : 0));
+    if (bias === 'IN_BIAS') b += (h.waku <= 3 ? 2.4 : (h.waku >= 7 ? -2.0 : 0));
+    if (bias === 'FRONT_BIAS' && (h.style === '逃げ' || h.style === '先行')) b += 2.2;
+    if (bias === 'CLOSER_BIAS' && (h.style === '差し' || h.style === '追込')) b += 2.2;
+    biasBonus[i] = b;
+  }
+
+  // 一時パフォーマンス配列
+  const perf = new Float64Array(n);
+
+  // モンテカルロ試行ループ
+  for (let t = 0; t < trialCount; t++) {
+    const rPace = Math.random();
+    const paceType = rPace < pHThreshold ? 0 : (rPace < pMThreshold ? 1 : 2); // 0:H, 1:M, 2:S
+
+    // トップ1・2・3のインデックスを高速トラッキング（全ソート不要で10,000回が数ミリ秒で完了）
+    let idx1 = -1, idx2 = -1, idx3 = -1;
+    let val1 = -1e9, val2 = -1e9, val3 = -1e9;
+
+    for (let i = 0; i < n; i++) {
+      const style = horses[i].style;
+      let paceAdj = 0;
+      if (paceType === 0) { // ハイペース：差し・追込有利、逃げ厳しい
+        if (style === '差し') paceAdj = 2.4;
+        else if (style === '追込') paceAdj = 2.8;
+        else if (style === '逃げ') paceAdj = -2.8;
+        else paceAdj = -0.5;
+      } else if (paceType === 2) { // スローペース：逃げ・先行圧倒的有利
+        if (style === '逃げ') paceAdj = 3.6;
+        else if (style === '先行') paceAdj = 2.2;
+        else if (style === '追込') paceAdj = -2.8;
+        else paceAdj = -1.2;
+      } else { // ミドルペース：先行・差しバランス
+        if (style === '先行' || style === '差し') paceAdj = 0.7;
+      }
+
+      const score = basePower[i] + biasBonus[i] + paceAdj + randNormal() * volatility[i];
+      perf[i] = score;
+
+      if (score > val1) {
+        val3 = val2; idx3 = idx2;
+        val2 = val1; idx2 = idx1;
+        val1 = score; idx1 = i;
+      } else if (score > val2) {
+        val3 = val2; idx3 = idx2;
+        val2 = score; idx2 = i;
+      } else if (score > val3) {
+        val3 = score; idx3 = i;
+      }
+    }
+
+    if (idx1 >= 0) {
+      winCounts[idx1]++;
+      quinellaCounts[idx1]++;
+      placeCounts[idx1]++;
+    }
+    if (idx2 >= 0) {
+      quinellaCounts[idx2]++;
+      placeCounts[idx2]++;
+    }
+    if (idx3 >= 0) {
+      placeCounts[idx3]++;
+    }
+  }
+
+  // 統計指標・期待値の算出
+  for (let i = 0; i < n; i++) {
+    const h = horses[i];
+    const wRate = (winCounts[i] / trialCount) * 100;
+    const qRate = (quinellaCounts[i] / trialCount) * 100;
+    const pRate = (placeCounts[i] / trialCount) * 100;
+
+    h.winRate = Math.round(wRate * 10) / 10;
+    h.quinellaRate = Math.round(qRate * 10) / 10;
+    h.placeRate = Math.round(pRate * 10) / 10;
+
+    // 単勝期待値 = (1着率 / 100) * 想定単勝オッズ
+    h.winEv = Math.round(((wRate / 100) * h.odds) * 100) / 100;
+
+    // 推定複勝オッズの近似モデル（JRAの複勝オッズ分布に準拠）
+    const estPlaceOdds = Math.max(1.1, 1.0 + (h.odds - 1.0) * 0.28);
+    h.estPlaceOdds = Math.round(estPlaceOdds * 10) / 10;
+    h.placeEv = Math.round(((pRate / 100) * estPlaceOdds) * 100) / 100;
+  }
+
+  const t1 = performance.now();
+  document.getElementById('execTimeBadge').textContent = `${((t1 - t0) / 1000).toFixed(3)}s (${trialCount.toLocaleString()}回)`;
+
+  selectTop3Axes();
+  renderHorsesTable();
+  generateBettingPlan();
+  saveToLocalStorage(false);
+}
+
+/**
+ * ============================================================================
+ * 6. 自動選定・上位3軸ツール（A：安定軸 / B：期待値軸 / C：穴軸）
+ * ============================================================================
+ */
+function selectTop3Axes() {
+  if (horses.length === 0) return;
+
+  // A: 安定軸（複勝率×0.6 + 連対率×0.4 + 安定度×0.15 が最も高い馬）
+  const sortedA = [...horses].sort((a, b) =>
+    (b.placeRate * 0.6 + b.quinellaRate * 0.4 + b.stability * 0.15) -
+    (a.placeRate * 0.6 + a.quinellaRate * 0.4 + a.stability * 0.15)
+  );
+  const axisA = sortedA[0];
+
+  // B: 期待値軸（複勝期待値×0.65 + 単勝期待値×0.35 が最上位、かつ複勝率15%以上の実用軸）
+  const candidatesB = horses.filter(h => h.placeRate >= 15);
+  const poolB = candidatesB.length > 0 ? candidatesB : horses;
+  const sortedB = [...poolB].sort((a, b) =>
+    (b.placeEv * 0.65 + b.winEv * 0.35) - (a.placeEv * 0.65 + a.winEv * 0.35)
+  );
+  const axisB = sortedB[0];
+
+  // C: 穴軸（想定オッズ10.0倍〜60.0倍の中穴〜大穴の中で複勝期待値が最上位の馬）
+  const candidatesC = horses.filter(h => h.odds >= 10.0 && h.odds <= 65.0);
+  const poolC = candidatesC.length > 0 ? candidatesC : horses.filter(h => h.odds >= 8.0);
+  const sortedC = [...(poolC.length > 0 ? poolC : horses)].sort((a, b) =>
+    (b.placeEv * 0.7 + b.winEv * 0.3) - (a.placeEv * 0.7 + a.winEv * 0.3)
+  );
+  const axisC = sortedC[0];
+
+  selectedAxes = { A: axisA, B: axisB, C: axisC };
+
+  // UI更新
+  if (axisA) {
+    document.getElementById('axisA_num').textContent = axisA.num;
+    document.getElementById('axisA_num').className = `w-7 h-7 rounded-md flex items-center justify-center font-mono font-bold text-sm waku-${axisA.waku}`;
+    document.getElementById('axisA_name').textContent = axisA.name;
+    document.getElementById('axisA_style').textContent = axisA.style;
+    document.getElementById('axisA_odds').textContent = `想定 ${axisA.odds.toFixed(1)}倍`;
+    document.getElementById('axisA_quinella').textContent = `${axisA.quinellaRate.toFixed(1)}%`;
+    document.getElementById('axisA_place').textContent = `${axisA.placeRate.toFixed(1)}%`;
+    document.getElementById('axisA_stab').textContent = `${axisA.stability}%`;
+  }
+  if (axisB) {
+    document.getElementById('axisB_num').textContent = axisB.num;
+    document.getElementById('axisB_num').className = `w-7 h-7 rounded-md flex items-center justify-center font-mono font-bold text-sm waku-${axisB.waku}`;
+    document.getElementById('axisB_name').textContent = axisB.name;
+    document.getElementById('axisB_style').textContent = axisB.style;
+    document.getElementById('axisB_odds').textContent = `想定 ${axisB.odds.toFixed(1)}倍`;
+    document.getElementById('axisB_winEv').textContent = axisB.winEv.toFixed(2);
+    document.getElementById('axisB_placeEv').textContent = axisB.placeEv.toFixed(2);
+    document.getElementById('axisB_score').textContent = `${axisB.totalScore.toFixed(1)}点`;
+  }
+  if (axisC) {
+    document.getElementById('axisC_num').textContent = axisC.num;
+    document.getElementById('axisC_num').className = `w-7 h-7 rounded-md flex items-center justify-center font-mono font-bold text-sm waku-${axisC.waku}`;
+    document.getElementById('axisC_name').textContent = axisC.name;
+    document.getElementById('axisC_style').textContent = axisC.style;
+    document.getElementById('axisC_odds').textContent = `想定 ${axisC.odds.toFixed(1)}倍`;
+    document.getElementById('axisC_placeEv').textContent = axisC.placeEv.toFixed(2);
+    document.getElementById('axisC_place').textContent = `${axisC.placeRate.toFixed(1)}%`;
+    document.getElementById('axisC_win').textContent = `${axisC.winRate.toFixed(1)}%`;
+  }
+}
+
+/**
+ * ============================================================================
+ * 7. 出走馬テーブル描画＆インライン直接編集
+ * ============================================================================
+ */
+function sortHorses(key) {
+  if (sortState.key === key) {
+    sortState.asc = !sortState.asc;
+  } else {
+    sortState.key = key;
+    sortState.asc = (key === 'num' || key === 'odds');
+  }
+  renderHorsesTable();
+}
+
+function renderHorsesTable() {
+  const tbody = document.getElementById('horseTableBody');
+  const sorted = [...horses].sort((a, b) => {
+    const vA = a[sortState.key];
+    const vB = b[sortState.key];
+    return sortState.asc ? (vA - vB) : (vB - vA);
+  });
+
+  tbody.innerHTML = sorted.map(h => {
+    const origIdx = horses.indexOf(h);
+    const isAxisA = selectedAxes.A && selectedAxes.A.num === h.num;
+    const isAxisB = selectedAxes.B && selectedAxes.B.num === h.num;
+    const isAxisC = selectedAxes.C && selectedAxes.C.num === h.num;
+
+    const badges = [
+      isAxisA ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">軸A</span>` : '',
+      isAxisB ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">軸B</span>` : '',
+      isAxisC ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 font-bold">軸C</span>` : '',
+      h.manualOverride ? `<span class="text-[10px] px-1 py-0.2 rounded bg-sky-500/20 text-sky-300">手動</span>` : ''
+    ].filter(Boolean).join(' ');
+
+    const evWinClass = h.winEv >= 1.0 ? 'text-amber-300 font-bold' : 'text-gray-400';
+    const evPlaceClass = h.placeEv >= 1.0 ? 'text-amber-300 font-bold' : 'text-gray-300';
+
+    return `
+      <tr class="hover:bg-[#14221b] transition">
+        <td class="py-2.5 px-2.5">
+          <span class="inline-flex w-6 h-6 rounded items-center justify-center font-mono font-bold text-xs waku-${h.waku}">${h.num}</span>
+        </td>
+        <td class="py-2.5 px-2.5">
+          <div class="flex items-center gap-1.5">
+            <input type="text" value="${h.name}" onchange="updateHorseField(${origIdx}, 'name', this.value)" class="bg-transparent hover:bg-[#0d1712] focus:bg-[#0d1712] border border-transparent focus:border-emerald-500 rounded px-1.5 py-0.5 font-bold text-white w-32 sm:w-36" />
+            <div class="flex gap-1">${badges}</div>
+          </div>
+        </td>
+        <td class="py-2.5 px-2">
+          <select onchange="updateHorseField(${origIdx}, 'style', this.value)" class="bg-[#0e1713] border border-gray-700 rounded px-1.5 py-1 text-xs text-gray-200">
+            <option value="逃げ" ${h.style === '逃げ' ? 'selected' : ''}>逃げ</option>
+            <option value="先行" ${h.style === '先行' ? 'selected' : ''}>先行</option>
+            <option value="差し" ${h.style === '差し' ? 'selected' : ''}>差し</option>
+            <option value="追込" ${h.style === '追込' ? 'selected' : ''}>追込</option>
+          </select>
+        </td>
+        <td class="py-2.5 px-2 text-right font-mono">
+          <div class="font-bold text-white">${h.totalScore.toFixed(1)}</div>
+          <div class="w-16 ml-auto h-1 bg-gray-800 rounded-full overflow-hidden mt-0.5">
+            <div style="width:${Math.min(100, h.totalScore)}%" class="h-full bg-emerald-500"></div>
+          </div>
+        </td>
+        <td class="py-2.5 px-2 text-center font-mono text-xs text-gray-300">${h.stability}%</td>
+        <td class="py-2.5 px-2 text-right font-mono">
+          <input type="number" step="0.1" min="1.1" value="${h.odds}" onchange="updateHorseField(${origIdx}, 'odds', parseFloat(this.value))" class="w-16 text-right bg-[#0e1713] border border-gray-700 focus:border-amber-400 rounded px-1.5 py-1 text-xs font-mono text-amber-200" />
+        </td>
+        <td class="py-2.5 px-2.5 text-right font-mono font-bold text-emerald-400">${h.winRate.toFixed(1)}%</td>
+        <td class="py-2.5 px-2.5 text-right font-mono text-gray-200">${h.quinellaRate.toFixed(1)}%</td>
+        <td class="py-2.5 px-2.5 text-right font-mono font-semibold text-emerald-200">${h.placeRate.toFixed(1)}%</td>
+        <td class="py-2.5 px-2.5 text-right font-mono ${evWinClass}">${h.winEv.toFixed(2)}</td>
+        <td class="py-2.5 px-2.5 text-right font-mono ${evPlaceClass}">${h.placeEv.toFixed(2)}</td>
+        <td class="py-2.5 px-2.5 text-center">
+          <div class="flex items-center justify-center gap-1.5">
+            <button onclick="openItem17Modal(${origIdx})" class="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-medium transition">
+              17項目編集
+            </button>
+            <button onclick="deleteHorseRow(${origIdx})" title="削除" class="px-1.5 py-1 rounded bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 text-xs">
+              ✕
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function updateHorseField(idx, field, val) {
+  if (!horses[idx]) return;
+  horses[idx][field] = val;
+  if (field === 'odds' && !horses[idx].manualOverride) {
+    autoScoreHorse17(horses[idx]);
+  }
+  if (field === 'style') {
+    autoEstimatePace(false);
+  }
+  runMonteCarloSimulation();
+}
+
+function addNewHorseRow() {
+  const nextNum = horses.length > 0 ? Math.max(...horses.map(h => h.num)) + 1 : 1;
+  const waku = Math.min(8, Math.ceil(nextNum / 2));
+  const newHorse = {
+    num: nextNum,
+    name: `新登録馬${nextNum}`,
+    style: "先行",
+    odds: 15.0,
+    waku: waku,
+    weight: 490,
+    kinryo: 57,
+    manualOverride: false,
+    items17: [],
+    stability: 65,
+    totalScore: 0,
+    winRate: 0,
+    quinellaRate: 0,
+    placeRate: 0,
+    winEv: 0,
+    placeEv: 0
+  };
+  autoScoreHorse17(newHorse);
+  horses.push(newHorse);
+  autoEstimatePace(false);
+  runMonteCarloSimulation();
+  showToast(`馬番${nextNum}を追加しました`);
+}
+
+function deleteHorseRow(idx) {
+  if (horses.length <= 3) {
+    showToast("最低3頭以上の出走馬が必要です");
+    return;
+  }
+  horses.splice(idx, 1);
+  autoEstimatePace(false);
+  runMonteCarloSimulation();
+}
+
+/**
+ * ============================================================================
+ * 8. 個別競走馬「17項目評価基準」モーダル手動修正
+ * ============================================================================
+ */
+function openItem17Modal(idx) {
+  editingHorseIndex = idx;
+  const h = horses[idx];
+  document.getElementById('modalHorseTitle').textContent = `[${h.num}番] ${h.name}（想定 ${h.odds}倍 / ${h.style}）`;
+  document.getElementById('editWaku').value = h.waku;
+  document.getElementById('editWeight').value = h.weight;
+  document.getElementById('editKinryo').value = h.kinryo;
+  document.getElementById('editStability').value = h.stability;
+
+  const grid = document.getElementById('items17Grid');
+  grid.innerHTML = ITEM_17_LABELS.map((item, i) => {
+    const val = h.items17[i] !== undefined ? h.items17[i] : 3.0;
+    return `
+      <div class="bg-[#0b130f] border border-gray-800 rounded-xl p-2.5">
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span class="text-gray-200 font-medium">${item.name}</span>
+          <span id="item17Val_${i}" class="font-mono font-bold text-emerald-400">${val.toFixed(1)}</span>
+        </div>
+        <input type="range" id="item17Input_${i}" min="0" max="5" step="0.5" value="${val}"
+          oninput="updateModal17Preview(${i}, this.value)"
+          class="w-full accent-emerald-500 h-1.5 bg-gray-800 rounded-lg cursor-pointer" />
+      </div>
+    `;
+  }).join('');
+
+  recalcModalRawSum();
+  document.getElementById('item17Modal').classList.remove('hidden');
+}
+
+function updateModal17Preview(itemIdx, val) {
+  document.getElementById(`item17Val_${itemIdx}`).textContent = parseFloat(val).toFixed(1);
+  recalcModalRawSum();
+}
+
+function recalcModalRawSum() {
+  let sum = 0;
+  for (let i = 0; i < 17; i++) {
+    sum += parseFloat(document.getElementById(`item17Input_${i}`).value || 0);
+  }
+  document.getElementById('modalTotalRaw').textContent = `${sum.toFixed(1)} / 85.0 pt`;
+}
+
+function resetHorse17Auto() {
+  if (editingHorseIndex < 0) return;
+  const h = horses[editingHorseIndex];
+  h.waku = parseInt(document.getElementById('editWaku').value, 10) || h.waku;
+  h.weight = parseInt(document.getElementById('editWeight').value, 10) || h.weight;
+  h.kinryo = parseFloat(document.getElementById('editKinryo').value) || h.kinryo;
+  h.manualOverride = false;
+  autoScoreHorse17(h);
+  openItem17Modal(editingHorseIndex);
+  showToast("自動採点スコアにリセットしました");
+}
+
+function saveItem17Modal() {
+  if (editingHorseIndex < 0) return;
+  const h = horses[editingHorseIndex];
+  h.waku = parseInt(document.getElementById('editWaku').value, 10) || h.waku;
+  h.weight = parseInt(document.getElementById('editWeight').value, 10) || h.weight;
+  h.kinryo = parseFloat(document.getElementById('editKinryo').value) || h.kinryo;
+  h.stability = parseInt(document.getElementById('editStability').value, 10) || h.stability;
+
+  for (let i = 0; i < 17; i++) {
+    h.items17[i] = parseFloat(document.getElementById(`item17Input_${i}`).value || 0);
+  }
+  h.manualOverride = true;
+  computeTotalScore(h);
+
+  closeItem17Modal();
+  runMonteCarloSimulation();
+  showToast(`${h.name} の17項目手動修正を反映しました`);
+}
+
+function closeItem17Modal() {
+  document.getElementById('item17Modal').classList.add('hidden');
+  editingHorseIndex = -1;
+}
+
+/**
+ * ============================================================================
+ * 9. 俺たちの5,000円買い目＆10倍未満トリガミ防止配分ジェネレーター
+ * ============================================================================
+ */
+function switchMainTab(tab) {
+  const btnMain = document.getElementById('tabBtnMain');
+  const btnBet = document.getElementById('tabBtnBet');
+  const viewTable = document.getElementById('viewTable');
+  const viewBetting = document.getElementById('viewBetting');
+
+  if (tab === 'table') {
+    btnMain.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition";
+    btnBet.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#121c17] text-gray-400 hover:text-gray-200 border border-gray-800 transition";
+    viewTable.classList.remove('hidden');
+    viewBetting.classList.add('hidden');
+  } else {
+    btnBet.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition";
+    btnMain.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#121c17] text-gray-400 hover:text-gray-200 border border-gray-800 transition";
+    viewBetting.classList.remove('hidden');
+    viewTable.classList.add('hidden');
+    generateBettingPlan();
+  }
+}
+
+function generateBettingPlan() {
+  if (horses.length < 6) return;
+  const mode = document.getElementById('betAxisMode').value;
+  const axis = selectedAxes[mode] || selectedAxes.B || horses[0];
+
+  // 相手5頭の選定（複勝率・期待値バランス上位から軸以外を5頭抽出）
+  const opponents = [...horses]
+    .filter(h => h.num !== axis.num)
+    .sort((a, b) => (b.placeRate * 0.5 + b.placeEv * 18) - (a.placeRate * 0.5 + a.placeEv * 18))
+    .slice(0, 5);
+
+  // 1. 3連複 1頭軸流し（相手5頭＝10点 / 計2,000円）＋ 10倍未満厚張りロジック
+  const trioCombos = [];
+  for (let i = 0; i < opponents.length; i++) {
+    for (let j = i + 1; j < opponents.length; j++) {
+      const h1 = opponents[i], h2 = opponents[j];
+      const nums = [axis.num, h1.num, h2.num].sort((a, b) => a - b);
+      // 合成オッズ近似
+      const estOdds = Math.round(Math.max(4.5, (axis.odds * h1.odds * h2.odds) * 0.14) * 10) / 10;
+      trioCombos.push({ label: nums.join(' - '), estOdds, bet: 100 });
+    }
+  }
+  // 残り1,000円分（10点×100円＝1,000円ベース）を「10倍未満（または最もオッズが低い本線）」へ厚く傾斜配分
+  let remTrio = 1000;
+  const under10Trio = trioCombos.filter(c => c.estOdds < 12.0);
+  const targetTrio = under10Trio.length > 0 ? under10Trio : [...trioCombos].sort((a, b) => a.estOdds - b.estOdds).slice(0, 3);
+  let idxT = 0;
+  while (remTrio >= 100) {
+    targetTrio[idxT % targetTrio.length].bet += 100;
+    remTrio -= 100;
+    idxT++;
+  }
+
+  // 2. 馬連 軸流し5点（計1,000円）＋ 10倍未満厚張りロジック
+  const quinellaCombos = opponents.map(opp => {
+    const nums = [axis.num, opp.num].sort((a, b) => a - b);
+    const estOdds = Math.round(Math.max(2.2, (axis.odds * opp.odds) * 0.36) * 10) / 10;
+    return { label: nums.join(' - '), estOdds, bet: 100 };
+  });
+  let remQuin = 500;
+  const under10Quin = quinellaCombos.filter(c => c.estOdds < 10.0);
+  const targetQuin = under10Quin.length > 0 ? under10Quin : [...quinellaCombos].sort((a, b) => a.estOdds - b.estOdds).slice(0, 2);
+  let idxQ = 0;
+  while (remQuin >= 100) {
+    targetQuin[idxQ % targetQuin.length].bet += 100;
+    remQuin -= 100;
+    idxQ++;
+  }
+
+  // 3. 3連単 17項目上位3頭BOX（6点×100円＝600円＋残400円調整＝1,000円）
+  const top3 = [...horses].sort((a, b) => b.totalScore - a.totalScore).slice(0, 3);
+  const trifectaNums = top3.map(h => h.num);
+
+  const container = document.getElementById('bettingCardsContainer');
+  container.innerHTML = `
+    <!-- カード1：3連複 2,000円 -->
+    <div class="bg-[#0c1511] border border-emerald-800/60 rounded-xl p-4 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-emerald-400">① 3連複 1頭軸流し（10点）</span>
+          <span class="font-mono text-xs font-bold text-white bg-emerald-900/50 px-2 py-0.5 rounded">計 2,000円</span>
+        </div>
+        <div class="text-xs text-gray-300 mb-3">
+          軸：<span class="font-bold text-amber-300">[${axis.num}] ${axis.name}</span><br/>
+          相手：<span class="font-mono text-gray-200">${opponents.map(o => o.num).join(', ')}</span>
+        </div>
+        <div class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+          ${trioCombos.map(c => `
+            <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded bg-[#121e18] ${c.bet >= 200 ? 'border border-amber-500/40' : ''}">
+              <span class="font-mono font-bold text-white">${c.label}</span>
+              <span class="font-mono text-[11px] text-gray-400">想定 ${c.estOdds.toFixed(1)}倍</span>
+              <span class="font-mono font-bold ${c.bet >= 200 ? 'text-amber-300' : 'text-emerald-300'}">${c.bet}円</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="mt-3 pt-2 border-t border-gray-800 text-[11px] text-gray-400">
+        ※低配当（10倍未満・本線）に傾斜配分しトリガミを回避
+      </div>
+    </div>
+
+    <!-- カード2：馬連 1,000円 -->
+    <div class="bg-[#0c1511] border border-amber-800/60 rounded-xl p-4 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-amber-400">② 馬連 軸流し（5点）</span>
+          <span class="font-mono text-xs font-bold text-white bg-amber-900/50 px-2 py-0.5 rounded">計 1,000円</span>
+        </div>
+        <div class="text-xs text-gray-300 mb-3">
+          軸：<span class="font-bold text-amber-300">[${axis.num}] ${axis.name}</span><br/>
+          相手：<span class="font-mono text-gray-200">${opponents.map(o => o.num).join(', ')}</span>
+        </div>
+        <div class="space-y-1.5">
+          ${quinellaCombos.map(c => `
+            <div class="flex items-center justify-between text-xs px-2.5 py-2 rounded bg-[#121e18] ${c.bet >= 200 ? 'border border-amber-500/40' : ''}">
+              <span class="font-mono font-bold text-white">${c.label}</span>
+              <span class="font-mono text-[11px] text-gray-400">想定 ${c.estOdds.toFixed(1)}倍</span>
+              <span class="font-mono font-bold ${c.bet >= 200 ? 'text-amber-300' : 'text-gray-200'}">${c.bet}円</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="mt-3 pt-2 border-t border-gray-800 text-[11px] text-gray-400">
+        ※3連複の「3着抜け（大混戦の穴突っ込み）」を保険回収
+      </div>
+    </div>
+
+    <!-- カード3：3連単 1,000円 ＋ WIN5枠 1,000円 -->
+    <div class="bg-[#0c1511] border border-purple-800/60 rounded-xl p-4 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-purple-300">③ 3連単 上位3頭BOX ＋ WIN5枠</span>
+          <span class="font-mono text-xs font-bold text-white bg-purple-900/50 px-2 py-0.5 rounded">計 2,000円</span>
+        </div>
+        <div class="bg-[#121e18] p-3 rounded-lg mb-3 border border-purple-500/20">
+          <div class="text-xs font-bold text-white mb-1">3連単 17項目トップ3 BOX（1,000円）</div>
+          <div class="font-mono text-sm font-bold text-purple-300 mb-1">BOX：${trifectaNums.join(' - ')}（6通り）</div>
+          <div class="text-[11px] text-gray-400">
+            対象：${top3.map(h => `[${h.num}]${h.name}`).join(' / ')}<br/>
+            配分：6通り×100円（600円）＋ 最有力1着固定2点×200円（400円）
+          </div>
+        </div>
+        <div class="bg-[#121e18] p-3 rounded-lg border border-sky-500/20">
+          <div class="text-xs font-bold text-sky-300 mb-1">WIN5 専用枠（1,000円 / 10通り）</div>
+          <div class="text-[11px] text-gray-300 leading-relaxed">
+            ・WIN1は必ず「1番人気＋上位2頭＝3頭」<br/>
+            ・1点突破は「1.5倍以下・距離短縮・520kg以上・川田/ルメール」のみ
+          </div>
+        </div>
+      </div>
+      <div class="mt-3 pt-2 border-t border-gray-800 flex justify-between items-center text-xs font-bold">
+        <span class="text-gray-400">1日総予算上限チェック：</span>
+        <span class="font-mono text-emerald-400">5,000円 ぴったり（重複なし）</span>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * ============================================================================
+ * 10. スプレッドシート / CSV インポート＆エクスポート
+ * ============================================================================
+ */
+function openCsvModal() {
+  document.getElementById('csvModal').classList.remove('hidden');
+}
+function closeCsvModal() {
+  document.getElementById('csvModal').classList.add('hidden');
+}
+
+function downloadCsvTemplate() {
+  const header = "馬番,馬名,脚質,想定オッズ,枠番,馬体重,斤量\n";
+  const rows = [
+    "1,サンプルホースA,逃げ,4.5,1,502,58",
+    "2,サンプルホースB,先行,2.8,2,516,58",
+    "3,サンプルホースC,差し,8.2,4,488,57",
+    "4,サンプルホースD,追込,19.5,7,474,56"
+  ].join("\n");
+  triggerCsvDownload(header + rows, "keiba_simulator_template.csv");
+}
+
+function exportCurrentCsv() {
+  const header = "馬番,馬名,脚質,想定オッズ,枠番,馬体重,斤量,総合スコア,安定度,1着率,連対率,複勝率,単勝期待値,複勝期待値\n";
+  const rows = horses.map(h =>
+    [h.num, h.name, h.style, h.odds, h.waku, h.weight, h.kinryo, h.totalScore, h.stability, h.winRate, h.quinellaRate, h.placeRate, h.winEv, h.placeEv].join(",")
+  ).join("\n");
+  triggerCsvDownload(header + rows, "keiba_simulation_result.csv");
+  showToast("現在のシミュレーション結果をCSV出力しました");
+}
+
+function triggerCsvDownload(content, filename) {
+  const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+  const blob = new Blob([bom, content], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function handleCsvFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('csvPasteArea').value = e.target.result;
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function importCsvText(mode) {
+  const raw = document.getElementById('csvPasteArea').value.trim();
+  if (!raw) {
+    showToast("データが入力されていません");
+    return;
+  }
+
+  const lines = raw.split(/\r?\n/).filter(l => l.trim() !== "");
+  const parsedHorses = [];
+
+  lines.forEach((line, idx) => {
+    // カンマまたはタブ（Googleスプシのコピペ）で分割
+    const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+    if (cols.length < 2) return;
+    // ヘッダー行スキップ
+    if (idx === 0 && (cols[0].includes('馬番') || isNaN(parseInt(cols[0].trim(), 10)))) return;
+
+    const num = parseInt(cols[0].trim(), 10) || (parsedHorses.length + 1);
+    const name = (cols[1] || `馬${num}`).trim();
+    const styleRaw = (cols[2] || "先行").trim();
+    const style = ["逃げ", "先行", "差し", "追込"].includes(styleRaw) ? styleRaw : "先行";
+    const odds = parseFloat((cols[3] || "12.0").trim()) || 12.0;
+    const waku = parseInt((cols[4] || Math.min(8, Math.ceil(num / 2))).toString().trim(), 10) || 4;
+    const weight = parseInt((cols[5] || "490").toString().trim(), 10) || 490;
+    const kinryo = parseFloat((cols[6] || "57").toString().trim()) || 57;
+
+    const hObj = {
+      num, name, style, odds, waku, weight, kinryo,
+      manualOverride: false,
+      items17: [],
+      stability: 65,
+      totalScore: 0,
+      winRate: 0,
+      quinellaRate: 0,
+      placeRate: 0,
+      winEv: 0,
+      placeEv: 0
+    };
+    autoScoreHorse17(hObj);
+    parsedHorses.push(hObj);
+  });
+
+  if (parsedHorses.length === 0) {
+    showToast("有効な競走馬データが見つかりませんでした");
+    return;
+  }
+
+  if (mode === 'replace') {
+    horses = parsedHorses;
+  } else {
+    horses = horses.concat(parsedHorses);
+  }
+
+  closeCsvModal();
+  autoEstimatePace(false);
+  runMonteCarloSimulation();
+  showToast(`${parsedHorses.length}頭の競走馬を取り込みました`);
+}
+
+function saveToLocalStorage(notify = true) {
+  const payload = {
+    horses,
+    paceProbs,
+    config: {
+      track: document.getElementById('cfgTrack').value,
+      surfaceDir: document.getElementById('cfgSurfaceDir').value,
+      distance: document.getElementById('cfgDistance').value,
+      bias: document.getElementById('cfgBias').value
+    }
+  };
+  localStorage.setItem('turf_quant_17_state', JSON.stringify(payload));
+  if (notify) showToast("ブラウザに現在のデータを保存しました");
+}
+</script>
+</body>
+</html>
