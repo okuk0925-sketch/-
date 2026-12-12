@@ -1,1173 +1,1052 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TURF QUANT 17 — MONTE CARLO ENGINE</title>
-<style>
-  :root {
-    --bg: #070b0e;
-    --panel: #0d151b;
-    --panel-2: #111c24;
-    --border: #1d313d;
-    --border-bright: #2a4a5c;
-    --text: #eef6fa;
-    --muted: #7f97a6;
-    --accent: #10b981;
-    --amber: #f59e0b;
-    --purple: #a855f7;
-    --rose: #f43f5e;
-    --sky: #38bdf8;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 18px;
-    background: radial-gradient(circle at 15% 0%, #0d2027 0%, var(--bg) 55%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    line-height: 1.45;
-  }
-  .app { max-width: 1380px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TURF QUANT 17 - モンテカルロ競馬シミュレーター</title>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #111827;
+      --bg-card-2: #0f172a;
+      --bg-input: #1e293b;
+      --border: #1f2937;
+      --border-light: #334155;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+      --accent-green: #10b981;
+      --accent-green-bg: rgba(16, 185, 129, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-bg: rgba(245, 158, 11, 0.14);
+      --accent-purple: #a855f7;
+      --accent-purple-bg: rgba(168, 85, 247, 0.16);
+      --accent-blue: #38bdf8;
+      --accent-red: #ef4444;
+    }
 
-  .topbar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 4px 2px;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .logo-box {
-    width: 38px; height: 38px; border-radius: 10px;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
-    font-weight: 900; color: #04130e; font-size: 1.05rem;
-  }
-  .brand-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .brand-title h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.04em; font-weight: 800; }
-  .engine-pill {
-    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em;
-    color: #34d399; background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.4); padding: 2px 8px; border-radius: 6px;
-  }
-  .brand-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  select, input[type="number"], input[type="text"], textarea {
-    background: var(--panel-2); color: var(--text);
-    border: 1px solid var(--border-bright); border-radius: 8px;
-    padding: 7px 10px; font-size: 0.82rem; outline: none;
-  }
-  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
-  .preset-select { min-width: 310px; font-weight: 600; }
+    body {
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg-main) 55%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      line-height: 1.5;
+      padding: 20px 16px 64px;
+    }
 
-  button {
-    background: var(--panel-2); color: var(--text);
-    border: 1px solid var(--border-bright); border-radius: 8px;
-    padding: 7px 12px; font-size: 0.8rem; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-    transition: all 0.14s ease;
-  }
-  button:hover { background: #192935; border-color: #3b6982; }
-  button.btn-emerald {
-    background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-    color: #03150f; border: none; box-shadow: 0 0 18px rgba(16, 185, 129, 0.3);
-  }
-  button.btn-emerald:hover { filter: brightness(1.08); }
-  button.btn-active-tab {
-    background: rgba(16, 185, 129, 0.16); border-color: #10b981; color: #6ee7b7;
-  }
-  button.btn-amber-tab {
-    background: rgba(245, 158, 11, 0.14); border-color: #f59e0b; color: #fcd34d;
-  }
-  button.btn-danger { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
-  button.sm { padding: 4px 8px; font-size: 0.72rem; border-radius: 6px; }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
 
-  .deck-3 { display: grid; grid-template-columns: 1.35fr 1.05fr 0.85fr; gap: 14px; }
-  @media (max-width: 1080px) { .deck-3 { grid-template-columns: 1fr; } }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
 
-  .panel {
-    background: linear-gradient(180deg, rgba(16, 27, 35, 0.92) 0%, rgba(11, 19, 25, 0.95) 100%);
-    border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-    display: flex; flex-direction: column; gap: 10px;
-  }
-  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .panel-title { font-size: 0.9rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
-  .tag-pill {
-    font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 6px;
-    background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3);
-  }
-  .tag-amber {
-    background: rgba(245, 158, 11, 0.14); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35);
-  }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-  .filter-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .mini-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .field-lbl { font-size: 0.68rem; color: var(--muted); margin-bottom: 3px; display: block; }
-  .course-banner {
-    background: rgba(7, 13, 18, 0.75); border: 1px solid var(--border);
-    border-radius: 9px; padding: 8px 10px; font-size: 0.75rem; color: #9fb4c2;
-  }
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
 
-  .running-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .r-pill {
-    background: rgba(7, 13, 18, 0.8); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 4px; text-align: center;
-  }
-  .r-pill .lbl { font-size: 0.68rem; font-weight: 700; }
-  .r-pill .val { font-size: 0.78rem; font-weight: 800; color: var(--text); margin-top: 1px; }
-  .pace-bar-row { display: flex; flex-direction: column; gap: 3px; }
-  .pace-bar-top { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 700; }
-  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 0; height: 6px; }
-  .pace-stack { height: 7px; border-radius: 999px; overflow: hidden; display: flex; background: #070d12; margin-top: 4px; }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
 
-  .trial-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .trial-btn { justify-content: center; padding: 8px 4px; font-size: 0.78rem; }
-  .trial-btn.active {
-    background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #6ee7b7;
-  }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
 
-  .axis-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  @media (max-width: 980px) { .axis-3 { grid-template-columns: 1fr; } }
+    select, input[type="number"], input[type="text"] {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
 
-  .axis-card {
-    background: linear-gradient(180deg, rgba(16, 28, 36, 0.95) 0%, rgba(9, 16, 22, 0.98) 100%);
-    border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-  }
-  .axis-card.a { border-color: rgba(16, 185, 129, 0.45); box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.25); }
-  .axis-card.b { border-color: rgba(245, 158, 11, 0.45); box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.25); }
-  .axis-card.c { border-color: rgba(168, 85, 247, 0.45); box-shadow: inset 0 1px 0 rgba(168, 85, 247, 0.25); }
+    select:focus, input:focus {
+      border-color: var(--accent-blue);
+    }
 
-  .axis-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .axis-badge { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
-  .axis-card.a .axis-badge { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
-  .axis-card.b .axis-badge { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
-  .axis-card.c .axis-badge { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+      background: var(--bg-input);
+    }
 
-  .axis-horse { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
-  .num-chip {
-    background: #182935; border: 1px solid #2d4b5e; border-radius: 8px;
-    padding: 4px 9px; font-weight: 900; font-size: 1rem; color: #f8fafc;
-  }
-  .axis-name { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.02em; }
-  .style-tag {
-    font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
-    background: #172733; color: #cbd5e1; border: 1px solid #2c4759;
-  }
-  .b-highlight {
-    background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.5);
-    color: #6ee7b7; padding: 1px 8px; border-radius: 6px;
-  }
+    .btn:hover {
+      opacity: 0.92;
+    }
 
-  .axis-metrics {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 10px; text-align: center;
-  }
-  .m-lbl { font-size: 0.68rem; color: var(--muted); }
-  .m-val { font-size: 0.95rem; font-weight: 900; margin-top: 2px; }
-  .axis-card.a .m-val { color: #34d399; }
-  .axis-card.b .m-val { color: #fbbf24; }
-  .axis-card.c .m-val { color: #c084fc; }
+    .btn:active {
+      transform: translateY(1px);
+    }
 
-  .sec-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #04130d;
+    }
 
-  .table-panel {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
-  }
-  .table-scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 960px; }
-  th {
-    background: #091016; color: var(--muted); font-weight: 700; font-size: 0.74rem;
-    padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap;
-  }
-  th.left, td.left { text-align: left; }
-  td { padding: 7px 8px; border-bottom: 1px solid rgba(29, 49, 61, 0.55); text-align: center; }
-  tr:hover td { background: rgba(255, 255, 255, 0.02); }
-  .td-num { font-weight: 800; color: #94a3b8; }
-  .td-name-inp { width: 145px; font-weight: 700; padding: 4px 7px; }
-  .td-odds-inp { width: 76px; text-align: right; font-weight: 700; color: #fbbf24; padding: 4px 6px; }
-  .td-style-sel { width: 78px; padding: 4px 5px; }
-  .score-bold { font-weight: 800; font-size: 0.88rem; }
-  .win-val { color: #34d399; font-weight: 800; }
-  .ev-val { color: #94a3b8; font-weight: 700; }
-  .ev-hot { color: #fbbf24; font-weight: 800; }
+    .btn-amber {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #180f02;
+    }
 
-  .tickets-panel {
-    background: var(--panel); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 14px; padding: 14px;
-    display: none; flex-direction: column; gap: 12px;
-  }
-  .tickets-panel.open { display: flex; }
-  .tickets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; }
-  .t-box {
-    background: #080e13; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-    display: flex; flex-direction: column; gap: 7px;
-  }
-  .t-line {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #101b24; padding: 5px 9px; border-radius: 6px; font-size: 0.8rem;
-  }
-  .t-line.top { border: 1px solid rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border-light);
+      color: var(--text-sub);
+    }
 
-  .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
-    z-index: 60; align-items: center; justify-content: center; padding: 16px;
-  }
-  .modal-bg.open { display: flex; }
-  .modal-card {
-    background: var(--panel); border: 1px solid var(--border-bright); border-radius: 14px;
-    max-width: 740px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 18px;
-  }
-  .items-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: 12px 0; }
-  .item-cell {
-    background: #080e13; border: 1px solid var(--border); border-radius: 8px;
-    padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem;
-  }
-  .item-cell input { width: 56px; text-align: right; padding: 3px 6px; }
-  .toast {
-    position: fixed; bottom: 18px; right: 18px; background: #065f46; color: #ecfdf5;
-    border: 1px solid #34d399; padding: 9px 14px; border-radius: 9px; font-size: 0.8rem;
-    font-weight: 700; display: none; z-index: 80;
-  }
-</style>
+    .btn-danger-sm {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Axis Cards */
+    .axis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .axis-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .axis-card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .axis-a {
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.25);
+    }
+
+    .axis-b {
+      border-color: rgba(245, 158, 11, 0.45);
+      box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.25);
+    }
+
+    .axis-c {
+      border-color: rgba(168, 85, 247, 0.45);
+      box-shadow: inset 0 1px 0 rgba(168, 85, 247, 0.25);
+    }
+
+    .axis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .axis-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .axis-a .axis-tag {
+      background: var(--accent-green-bg);
+      color: #34d399;
+    }
+
+    .axis-b .axis-tag {
+      background: var(--accent-amber-bg);
+      color: #fbbf24;
+    }
+
+    .axis-c .axis-tag {
+      background: var(--accent-purple-bg);
+      color: #c084fc;
+    }
+
+    .axis-odds {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .axis-horse-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .gate-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      flex-shrink: 0;
+    }
+
+    .axis-horse-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .axis-b .axis-horse-name {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    .style-pill {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      color: var(--text-sub);
+      border: 1px solid var(--border-light);
+    }
+
+    .axis-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .axis-a .metric-val { color: #34d399; }
+    .axis-b .metric-val { color: #fbbf24; }
+    .axis-c .metric-val { color: #c084fc; }
+
+    /* Action Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1060px;
+    }
+
+    th {
+      background: var(--bg-card-2);
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th:hover {
+      color: var(--text-main);
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.7);
+      font-size: 0.88rem;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(30, 41, 59, 0.45);
+    }
+
+    .horse-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .horse-name-input {
+      width: 168px;
+      font-weight: 700;
+    }
+
+    .odds-input {
+      width: 74px;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    /* A / B / C Badges next to horse name */
+    .axis-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-axis {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-a {
+      background: var(--accent-green-bg);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .badge-b {
+      background: var(--accent-amber-bg);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .badge-c {
+      background: var(--accent-purple-bg);
+      color: #c084fc;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+
+    .num-bold {
+      font-weight: 800;
+    }
+
+    .win-high { color: #34d399; font-weight: 800; }
+    .ev-amber { color: #fbbf24; font-weight: 800; }
+    .ev-purple { color: #c084fc; font-weight: 800; }
+
+    /* Bet Plan Panel */
+    .plan-box {
+      margin-top: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: none;
+    }
+
+    .plan-box.active {
+      display: block;
+    }
+
+    .plan-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #fbbf24;
+    }
+
+    .plan-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    .plan-item {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent-green);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
 </head>
 <body>
-<div class="app">
-  <div class="topbar">
-    <div class="brand">
-      <div class="logo-box">TQ</div>
-      <div>
-        <div class="brand-title">
-          <h1>TURF QUANT 17</h1>
-          <span class="engine-pill">MONTE CARLO ENGINE</span>
-        </div>
-        <div class="brand-sub">17項目評価基準 × 展開ペース確率 × 期待値・資金傾斜シミュレーター</div>
-      </div>
-    </div>
-
-    <div class="top-actions">
-      <select id="topRaceSelector" class="preset-select" onchange="onTopRaceChange()">
-        <option value="hanshin_jf" selected>[G1] 阪神ジュベナイルF（阪神・芝1600m）</option>
-        <option value="champions_cup">[G1] チャンピオンズC（中京・ダ1800m）</option>
-      </select>
-      <button onclick="openCsvModal()">📥 スプシ/CSV取込</button>
-      <button onclick="exportCsv()">⬇ CSV出力</button>
-      <button onclick="saveLocalState()">💾 保存</button>
-    </div>
-  </div>
-
-  <div class="deck-3">
-    <div class="panel">
-      <div class="panel-head">
-        <div class="panel-title">🏟 JRA全重賞DB &amp; コース・馬場設定</div>
-        <span class="tag-pill" id="courseBadge">G1 / 阪神1600m</span>
-      </div>
-
-      <div class="filter-row">
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand">
         <div>
-          <span class="field-lbl">競馬場フィルター（全10場）</span>
-          <select id="venueFilter" onchange="filterStakesByVenue()">
-            <option value="ALL" selected>全10競馬場</option>
-            <option value="札幌">札幌</option>
-            <option value="函館">函館</option>
-            <option value="福島">福島</option>
-            <option value="新潟">新潟</option>
-            <option value="東京">東京</option>
-            <option value="中山">中山</option>
-            <option value="中京">中京</option>
-            <option value="京都">京都</option>
-            <option value="阪神">阪神</option>
-            <option value="小倉">小倉</option>
+          <div class="brand-title">TURF QUANT 17</div>
+          <div class="brand-sub">17項目スコア × モンテカルロ期待値シミュレーター</div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <label>
+          <span class="hint-text" style="margin-right: 4px;">開催・重賞:</span>
+          <select id="stakesSelect"></select>
+        </label>
+        <label>
+          <span class="hint-text" style="margin-right: 4px;">試行回数:</span>
+          <select id="trialsSelect">
+            <option value="2000">2,000回</option>
+            <option value="5000" selected>5,000回</option>
+            <option value="10000">10,000回</option>
           </select>
-        </div>
-        <div>
-          <span class="field-lbl">芝 / ダート・回り</span>
-          <select id="surfaceFilter" onchange="filterStakesByVenue()">
-            <option value="ALL" selected>すべて</option>
-            <option value="芝">芝</option>
-            <option value="ダート">ダート</option>
-          </select>
-        </div>
-        <div>
-          <span class="field-lbl">距離区分</span>
-          <select id="distFilter" onchange="filterStakesByVenue()">
-            <option value="ALL" selected>全距離</option>
-            <option value="SHORT">短距離(〜1400m)</option>
-            <option value="MILE">マイル(1600m)</option>
-            <option value="MID">中距離(1800〜2200m)</option>
-            <option value="LONG">長距離(2400m〜)</option>
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <span class="field-lbl">JRA重賞プリセット選択（選択でコース・距離・バイアス自動反映）</span>
-        <select id="stakesSelect" onchange="onStakesChange()" style="width:100%;"></select>
-      </div>
-
-      <div class="mini-grid-4">
-        <div>
-          <span class="field-lbl">開催場</span>
-          <input type="text" id="trackName" value="阪神" onchange="updateCourseBanner()" style="width:100%;">
-        </div>
-        <div>
-          <span class="field-lbl">コース/回り</span>
-          <input type="text" id="courseDir" value="芝・右" onchange="updateCourseBanner()" style="width:100%;">
-        </div>
-        <div>
-          <span class="field-lbl">距離(m)</span>
-          <input type="number" id="distMeters" value="1600" step="100" onchange="updateCourseBanner()" style="width:100%;">
-        </div>
-        <div>
-          <span class="field-lbl">馬場・バイアス</span>
-          <select id="biasMode" onchange="runSimulation()" style="width:100%;">
-            <option value="inner_heavy" selected>内有利・1〜4枠加点</option>
-            <option value="flat">良・フラット</option>
-            <option value="outer">外伸び・差し有利</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="course-banner" id="courseNote">
-        💡 阪神ジュベナイルF（阪神芝1600m・右）：2歳女王決定戦。
+        </label>
+        <button class="btn btn-primary" id="runSimBtn">▶ シミュレーション実行</button>
+        <button class="btn btn-outline" id="exportCsvBtn">CSV出力</button>
+        <button class="btn btn-outline" id="saveStateBtn">状態保存</button>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <div class="panel-title">⚡ 展開ペース発生確率 (%)</div>
-        <button class="sm" onclick="autoCalcPaceFromStyles()">脚質から自動再計算</button>
-      </div>
-
-      <div class="running-pills" id="styleCountsBox">
-        <div class="r-pill"><div class="lbl" style="color:#fb7185;">逃げ</div><div class="val" id="cntNige">0頭</div></div>
-        <div class="r-pill"><div class="lbl" style="color:#38bdf8;">先行</div><div class="val" id="cntSenko">0頭</div></div>
-        <div class="r-pill"><div class="lbl" style="color:#34d399;">差し</div><div class="val" id="cntSashi">0頭</div></div>
-        <div class="r-pill"><div class="lbl" style="color:#c084fc;">追込</div><div class="val" id="cntOikomi">0頭</div></div>
-      </div>
-
-      <div class="pace-bar-row">
-        <div class="pace-bar-top">
-          <span style="color:#fb7185;">ハイペース（H）前傾・消耗戦</span>
-          <span id="pctHigh" style="color:#fb7185;">28%</span>
+    <!-- Axis A / B / C Summary Cards -->
+    <div class="axis-grid">
+      <div class="axis-card axis-a">
+        <div class="axis-header">
+          <span class="axis-tag">軸A：安定軸（複勝率・連対率トップ）</span>
+          <span class="axis-odds" id="axisAOdds">想定 -.-倍</span>
         </div>
-        <input type="range" id="sliderHigh" min="0" max="100" value="28" oninput="syncPaceSliders('high')">
-      </div>
-
-      <div class="pace-bar-row">
-        <div class="pace-bar-top">
-          <span style="color:#34d399;">ミドルペース（M）平均・地力戦</span>
-          <span id="pctMid" style="color:#34d399;">48%</span>
+        <div class="axis-horse-main">
+          <span class="gate-num" id="axisANum">-</span>
+          <span class="axis-horse-name" id="axisAName">-</span>
+          <span class="style-pill" id="axisAStyle">-</span>
         </div>
-        <input type="range" id="sliderMid" min="0" max="100" value="48" oninput="syncPaceSliders('mid')">
-      </div>
-
-      <div class="pace-bar-row">
-        <div class="pace-bar-top">
-          <span style="color:#38bdf8;">スローペース（S）瞬発・前残り</span>
-          <span id="pctSlow" style="color:#38bdf8;">24%</span>
+        <div class="axis-metrics">
+          <div>
+            <div class="metric-label">連対率</div>
+            <div class="metric-val" id="axisAPlace2">0.0%</div>
+          </div>
+          <div>
+            <div class="metric-label">複勝率</div>
+            <div class="metric-val" id="axisAPlace3">0.0%</div>
+          </div>
+          <div>
+            <div class="metric-label">安定度</div>
+            <div class="metric-val" id="axisAStability">0%</div>
+          </div>
         </div>
-        <input type="range" id="sliderSlow" min="0" max="100" value="24" oninput="syncPaceSliders('slow')">
       </div>
 
-      <div class="pace-stack">
-        <div id="barHigh" style="width:28%; background:#f43f5e;"></div>
-        <div id="barMid" style="width:48%; background:#10b981;"></div>
-        <div id="barSlow" style="width:24%; background:#38bdf8;"></div>
+      <div class="axis-card axis-b">
+        <div class="axis-header">
+          <span class="axis-tag">軸B：期待値軸（複勝・単勝EV最上位）</span>
+          <span class="axis-odds" id="axisBOdds">想定 -.-倍</span>
+        </div>
+        <div class="axis-horse-main">
+          <span class="gate-num" id="axisBNum">-</span>
+          <span class="axis-horse-name" id="axisBName">-</span>
+          <span class="style-pill" id="axisBStyle">-</span>
+        </div>
+        <div class="axis-metrics">
+          <div>
+            <div class="metric-label">単勝期待値</div>
+            <div class="metric-val" id="axisBWinEv">0.00</div>
+          </div>
+          <div>
+            <div class="metric-label">複勝期待値</div>
+            <div class="metric-val" id="axisBPlaceEv">0.00</div>
+          </div>
+          <div>
+            <div class="metric-label">17項目点</div>
+            <div class="metric-val" id="axisBScore">0.0点</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="axis-card axis-c">
+        <div class="axis-header">
+          <span class="axis-tag">軸C：穴軸（10倍以上・激走期待値）</span>
+          <span class="axis-odds" id="axisCOdds">想定 -.-倍</span>
+        </div>
+        <div class="axis-horse-main">
+          <span class="gate-num" id="axisCNum">-</span>
+          <span class="axis-horse-name" id="axisCName">-</span>
+          <span class="style-pill" id="axisCStyle">-</span>
+        </div>
+        <div class="axis-metrics">
+          <div>
+            <div class="metric-label">複勝期待値</div>
+            <div class="metric-val" id="axisCPlaceEv">0.00</div>
+          </div>
+          <div>
+            <div class="metric-label">3着内率</div>
+            <div class="metric-val" id="axisCPlace3">0.0%</div>
+          </div>
+          <div>
+            <div class="metric-label">1着率</div>
+            <div class="metric-val" id="axisCWinRate">0.0%</div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <div class="panel-title">🎲 モンテカルロ試行設定</div>
-        <span id="execMeta" style="font-size:0.72rem; color:#34d399; font-weight:700;">0.02s (5,000回)</span>
+    <!-- Action Buttons -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="btn btn-primary" id="editPanelBtn">出走馬シミュレーション結果 &amp; 17項目編集</button>
+        <button class="btn btn-amber" id="autoBetBtn">5,000円買い目自動生成（10倍未満トリガミ防止・傾斜配分）</button>
+        <button class="btn btn-outline" id="addHorseBtn">+ 競走馬を手動追加</button>
       </div>
-      <div style="font-size:0.74rem; color:var(--muted); line-height:1.5;">
-        17項目スコア・安定度(分散)・展開確率・内枠(1〜4枠)×トップ騎手補正を乱数モデルに投入し着順を模擬演算します。
+      <div class="toolbar-right">
+        <span class="hint-text">※各行の数値・脚質・オッズは直接編集可能／馬名横に該当軸（A・B・C）を表示</span>
       </div>
-      <div>
-        <span class="field-lbl">試行回数を選択 (2,500 / 5,000 / 10,000)</span>
-        <div class="trial-btns">
-          <button class="trial-btn" id="tr2500" onclick="setTrials(2500)">2,500回</button>
-          <button class="trial-btn active" id="tr5000" onclick="setTrials(5000)">5,000回</button>
-          <button class="trial-btn" id="tr10000" onclick="setTrials(10000)">10,000回</button>
-        </div>
-      </div>
-      <button class="btn-emerald" style="justify-content:center; padding:10px; font-size:0.88rem; margin-top:auto;" onclick="runSimulation()">
-        ▶ シミュレーション実行
-      </button>
     </div>
-  </div>
 
-  <div class="axis-3" id="axisCardsGrid"></div>
-
-  <div class="sec-bar">
-    <button class="btn-active-tab" id="btnShowTable" onclick="toggleSection('table')">📋 出走馬シミュレーション結果 &amp; 17項目編集</button>
-    <button class="btn-amber-tab" id="btnShowTickets" onclick="toggleSection('tickets')">💳 5,000円買い目自動生成（10倍未満トリガミ防止・傾斜配分）</button>
-    <button onclick="addHorse()" style="color:#34d399; border-color:rgba(16,185,129,0.45);">＋ 競走馬を手動追加</button>
-    <span style="font-size:0.73rem; color:var(--muted);">※各行の数値・脚質・オッズは直接編集＆「17項目編集」で微調整可</span>
-  </div>
-
-  <div class="tickets-panel" id="ticketsDrawer">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div style="font-weight:800; font-size:0.92rem; color:#fcd34d;">
-        💳 1日5,000円ルール自動買い目（3連複2,000円 / 馬連1,000円 / 3連単1,000円 / WIN5 1,000円・重複なし）
-      </div>
-      <span class="tag-pill tag-amber">大穴30倍以上は相手5頭中最大1頭・馬連本線傾斜</span>
-    </div>
-    <div class="tickets-grid" id="ticketsContent"></div>
-  </div>
-
-  <div class="table-panel" id="mainTableWrap">
-    <div class="table-scroll">
+    <!-- Simulation Table -->
+    <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th style="width:54px;">馬番 ↕</th>
-            <th style="width:44px;">枠</th>
-            <th class="left" style="min-width:155px;">馬名（直接編集可）</th>
-            <th style="width:86px;">脚質</th>
-            <th style="width:84px;">総合スコア ↕</th>
-            <th style="width:68px;">安定度 ↕</th>
-            <th style="width:88px;">想定オッズ ↕</th>
-            <th style="width:74px;">1着率 ↕</th>
-            <th style="width:74px;">連対率 ↕</th>
-            <th style="width:74px;">複勝率 ↕</th>
-            <th style="width:82px;">単勝期待値 ↕</th>
-            <th style="width:82px;">複勝期待値 ↕</th>
-            <th style="width:130px;">17項目 / 操作</th>
+            <th data-sort="num">馬番 ↕</th>
+            <th data-sort="waku">枠 ↕</th>
+            <th data-sort="name">馬名（直接編集可）</th>
+            <th data-sort="style">脚質 ↕</th>
+            <th data-sort="score17">総合スコア ↕</th>
+            <th data-sort="stability">安定度 ↕</th>
+            <th data-sort="odds">想定オッズ ↕</th>
+            <th data-sort="winRate">1着率 ↕</th>
+            <th data-sort="place2Rate">連対率 ↕</th>
+            <th data-sort="place3Rate">複勝率 ↕</th>
+            <th data-sort="winEv">単勝期待値 ↕</th>
+            <th data-sort="placeEv">複勝期待値 ↕</th>
+            <th>17項目 / 操作</th>
           </tr>
         </thead>
-        <tbody id="horseRows"></tbody>
+        <tbody id="horseTableBody"></tbody>
       </table>
     </div>
-  </div>
-</div>
 
-<div class="modal-bg" id="csvModal">
-  <div class="modal-card">
-    <h3 style="margin:0 0 8px 0;">📥 スプシ / CSVデータ取込（馬番ズレ防止パーサー）</h3>
-    <p style="font-size:0.78rem; color:var(--muted); margin:0 0 10px 0;">
-      列順：<code>馬番, 馬名, 枠番, 脚質, 想定オッズ, 17項目スコア(0-5), トップ騎手(1/0)</code><br>
-      タブ区切り・カンマ区切り・全角数字に対応し、馬番で自動ソートします。
-    </p>
-    <textarea id="csvTextarea" rows="10" style="width:100%;"></textarea>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-      <button onclick="closeCsvModal()">キャンセル</button>
-      <button class="btn-emerald" onclick="applyCsvImport()">反映して実行</button>
+    <!-- Generated Bet Plan -->
+    <div class="plan-box" id="betPlanBox">
+      <div class="plan-title" id="betPlanTitle">5,000円 買い目提案</div>
+      <div class="plan-list" id="betPlanList"></div>
     </div>
   </div>
-</div>
 
-<div class="modal-bg" id="itemsModal">
-  <div class="modal-card">
-    <h3 id="itemsModalTitle" style="margin:0 0 6px 0;">17項目スコア編集</h3>
-    <div class="items-grid" id="itemsGrid"></div>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-      <button onclick="closeItemsModal()">キャンセル</button>
-      <button class="btn-emerald" onclick="saveItemsModal()">保存して再計算</button>
-    </div>
-  </div>
-</div>
+  <div class="toast" id="toast"></div>
 
-<div class="toast" id="toastBox"></div>
+  <script>
+    const STAKES_LIST = [
+      {
+        id: "hanshin_jf",
+        venue: "阪神",
+        label: "阪神ジュベナイルフィリーズ（G1・芝1600m）",
+        horses: [
+          { num: 1, waku: 1, name: "ジーティーマイカ", style: "差し", score17: 89.0, stability: 84, odds: 2.4 },
+          { num: 2, waku: 1, name: "ラプチュラス", style: "先行", score17: 51.0, stability: 62, odds: 99.2 },
+          { num: 3, waku: 2, name: "ローズサルーテ", style: "差し", score17: 77.0, stability: 76, odds: 36.5 },
+          { num: 4, waku: 2, name: "タンタフェリチア", style: "先行", score17: 57.0, stability: 65, odds: 53.9 },
+          { num: 5, waku: 3, name: "シルバーウィル", style: "逃げ", score17: 76.0, stability: 74, odds: 18.9 },
+          { num: 6, waku: 3, name: "レイクイーン", style: "先行", score17: 56.0, stability: 64, odds: 49.7 },
+          { num: 7, waku: 4, name: "ルークウォーム", style: "先行", score17: 85.0, stability: 80, odds: 12.5 },
+          { num: 8, waku: 4, name: "イモージェン", style: "差し", score17: 70.0, stability: 72, odds: 22.2 }
+        ]
+      },
+      {
+        id: "asahi_fs",
+        venue: "阪神",
+        label: "朝日杯フューチュリティS（G1・芝1600m）",
+        horses: [
+          { num: 1, waku: 1, name: "グランベルナデット", style: "差し", score17: 84.5, stability: 81, odds: 3.8 },
+          { num: 2, waku: 2, name: "サトノクラウンズ", style: "先行", score17: 79.0, stability: 77, odds: 6.4 },
+          { num: 3, waku: 3, name: "エトワールブリエ", style: "逃げ", score17: 74.0, stability: 71, odds: 14.2 },
+          { num: 4, waku: 4, name: "ノーブルライト", style: "差し", score17: 82.0, stability: 79, odds: 11.8 },
+          { num: 5, waku: 5, name: "ヴィクトリアス", style: "追込", score17: 68.5, stability: 67, odds: 28.5 },
+          { num: 6, waku: 6, name: "アルカディアム", style: "先行", score17: 72.0, stability: 73, odds: 19.6 }
+        ]
+      }
+    ];
 
-<script>
-const ITEMS_17 = [
-  "1. 基礎スピード・時計", "2. 近走着順・安定感", "3. コース適性（回り/坂）",
-  "4. 距離適性・スタミナ", "5. 枠順バイアス適性", "6. 脚質・展開利",
-  "7. 騎手手腕・勝負気配", "8. 調教・追い切り内容", "9. 馬場適性（良/道悪）",
-  "10. 斤量・馬体状態", "11. 血統背景・底力", "12. ローテーション・間隔",
-  "13. 上がり3F・瞬発力", "14. 先行力・位置取り", "15. クラス実績・格上度",
-  "16. 厩舎仕上げ・輸送", "17. オッズ妙味・穴気配"
-];
+    let horses = [];
+    let trialsCount = 5000;
+    let sortKey = "num";
+    let sortAsc = true;
+    let currentAxes = { axisA: null, axisB: null, axisC: null };
 
-const JRA_STAKES_DB = [
-  { id: "hanshin_jf", grade: "G1", name: "阪神ジュベナイルF", venue: "阪神", surface: "芝", dir: "芝・右", dist: 1600, bias: "inner_heavy", note: "阪神芝1600m（外回り・2歳牝馬G1）：内〜中枠の立ち回りと末脚持続力が鍵。" },
-  { id: "champions_cup", grade: "G1", name: "チャンピオンズC", venue: "中京", surface: "ダート", dir: "ダート・左", dist: 1800, bias: "flat", note: "中京ダ1800m（左回り・G1）：好位先行力とタフなダート適性を重視。" },
-  { id: "asahi_fs", grade: "G1", name: "朝日杯フューチュリティS", venue: "阪神", surface: "芝", dir: "芝・右", dist: 1600, bias: "inner_heavy", note: "阪神芝1600m（外回り・2歳牡馬G1）：マイル基礎スピードと勝負根性。" },
-  { id: "hopeful_s", grade: "G1", name: "ホープフルS", venue: "中山", surface: "芝", dir: "芝・右", dist: 2000, bias: "inner_heavy", note: "中山芝2000m（内回り・2歳G1）：急坂と小回り巧者・先行力が重要。" },
-  { id: "arima_kinen", grade: "G1", name: "有馬記念", venue: "中山", surface: "芝", dir: "芝・右", dist: 2500, bias: "inner_heavy", note: "中山芝2500m（内回り・グランプリ）：スタミナとコーナー6回の立ち回り。" },
-  { id: "tokyo_yushun", grade: "G1", name: "東京優駿（日本ダービー）", venue: "東京", surface: "芝", dir: "芝・左", dist: 2400, bias: "flat", note: "東京芝2400m（G1）：長い直線での瞬発力と総合力が問われる大一番。" },
-  { id: "tenno_autumn", grade: "G1", name: "天皇賞（秋）", venue: "東京", surface: "芝", dir: "芝・左", dist: 2000, bias: "flat", note: "東京芝2000m（G1）：高速決着対応と上がり3Fの切れ味。" },
-  { id: "tenno_spring", grade: "G1", name: "天皇賞（春）", venue: "京都", surface: "芝", dir: "芝・右", dist: 3200, bias: "inner_heavy", note: "京都芝3200m（外回り・G1）：純スタミナと道中の折り合い。" },
-  { id: "kikuka_sho", grade: "G1", name: "菊花賞", venue: "京都", surface: "芝", dir: "芝・右", dist: 3000, bias: "inner_heavy", note: "京都芝3000m（外回り・G1）：長距離適性と坂の下りからの持久力。" },
-  { id: "takamatsunomiya", grade: "G1", name: "高松宮記念", venue: "中京", surface: "芝", dir: "芝・左", dist: 1200, bias: "outer", note: "中京芝1200m（左回り・G1）：直線急坂とタフなスプリント適性。" },
-  { id: "sprinters_s", grade: "G1", name: "スプリンターズS", venue: "中山", surface: "芝", dir: "芝・右", dist: 1200, bias: "inner_heavy", note: "中山芝1200m（外回り・G1）：スタートダッシュとスピード持続力。" },
-  { id: "sapporo_kinen", grade: "G2", name: "札幌記念", venue: "札幌", surface: "芝", dir: "芝・右", dist: 2000, bias: "inner_heavy", note: "札幌芝2000m（洋芝・G2）：パワーと洋芝適性が色濃く出るスーパーG2。" },
-  { id: "hakodate_kinen", grade: "G3", name: "函館記念", venue: "函館", surface: "芝", dir: "芝・右", dist: 2000, bias: "inner_heavy", note: "函館芝2000m（洋芝ハンデ・G3）：小回り洋芝適性とハンデバランス。" },
-  { id: "fukushima_kinen", grade: "G3", name: "福島記念", venue: "福島", surface: "芝", dir: "芝・右", dist: 2000, bias: "inner_heavy", note: "福島芝2000m（小回りハンデ・G3）：機動力と先行力・ハンデ差。" },
-  { id: "niigata_kinen", grade: "G3", name: "新潟記念", venue: "新潟", surface: "芝", dir: "芝・左", dist: 2000, bias: "outer", note: "新潟芝2000m（外回りハンデ・G3）：長い直線での末脚と外差し。" },
-  { id: "kokura_kinen", grade: "G3", name: "小倉記念", venue: "小倉", surface: "芝", dir: "芝・右", dist: 2000, bias: "inner_heavy", note: "小倉芝2000m（小回りハンデ・G3）：好位立ち回りと先行粘り込み。" }
-];
+    function showToast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 2400);
+    }
 
-const HANSHIN_JF_DATA = [
-  [1,  "ジーティーマイカ",   1, "差し", 2.4,  4.45, 84, true],
-  [2,  "ラプチュラス",       1, "先行", 99.2, 2.55, 62, false],
-  [3,  "ローズサルーテ",     2, "差し", 36.5, 3.85, 76, false],
-  [4,  "タンタフェリチア",   2, "差し", 53.9, 2.85, 65, false],
-  [5,  "シルバーウィル",     3, "逃げ", 18.9, 3.80, 74, false],
-  [6,  "レイクイーン",       3, "先行", 49.7, 2.80, 64, false],
-  [7,  "ルークウォーム",     4, "先行", 12.5, 4.25, 80, true],
-  [8,  "イモージェン",       4, "差し", 22.2, 3.50, 72, true],
-  [9,  "プルヴィナル",       5, "先行", 4.1,  4.65, 88, true],
-  [10, "タプティ",           5, "追込", 118.9,2.30, 58, false],
-  [11, "サルーミアモール",   6, "先行", 82.8, 2.50, 60, false],
-  [12, "リサナウト",         6, "差し", 23.7, 3.95, 77, true],
-  [13, "フェリチタ",         7, "先行", 22.2, 3.85, 78, true],
-  [14, "コスモハナミズキ",   7, "差し", 49.7, 2.85, 66, false],
-  [15, "ラムラベイ",         7, "差し", 28.4, 3.15, 70, false],
-  [16, "ビップヴィーナス",   8, "先行", 25.0, 3.10, 69, false],
-  [17, "シティオブドリーム", 8, "差し", 9.8,  3.75, 75, true],
-  [18, "ワンダフルワールド", 8, "差し", 27.9, 3.05, 67, false]
-];
+    function filterStakesByVenue(venue) {
+      return STAKES_LIST.filter(s => !venue || s.venue === venue);
+    }
 
-const CHAMPIONS_DATA = [
-  [1,  "ヴァルツァーシャル", 1, "差し", 42.6, 3.20, 71, false],
-  [2,  "ドンインザムード",   1, "先行", 38.5, 3.15, 70, false],
-  [3,  "テンカジョウ",       2, "差し", 102.0,2.65, 63, false],
-  [4,  "パイロマンサー",     2, "先行", 25.2, 3.85, 79, true],
-  [5,  "シルバーレシオ",     3, "差し", 6.7,  4.15, 81, true],
-  [6,  "カズタンジャー",     3, "追込", 193.9,2.20, 55, false],
-  [7,  "ラムジェット",       4, "差し", 45.9, 3.15, 68, false],
-  [8,  "ペリエール",         4, "先行", 19.5, 3.45, 74, true],
-  [9,  "バトルクライ",       5, "追込", 124.8,2.50, 61, false],
-  [10, "ロードクロンヌ",     5, "先行", 12.4, 4.05, 80, false],
-  [11, "ミッキーファイト",   6, "先行", 2.0,  4.80, 90, true],
-  [12, "ウィルソンテソーロ", 6, "先行", 8.5,  4.50, 86, true],
-  [13, "ダブルハートボンド", 7, "先行", 5.9,  4.35, 82, true],
-  [14, "ハピ",               7, "差し", 90.8, 2.85, 66, false],
-  [15, "ルヴァレドクール",   8, "逃げ", 52.9, 3.25, 69, false],
-  [16, "ムルソー",           8, "先行", 29.7, 3.55, 73, false]
-];
+    function applyStakeId(stakeId) {
+      const found = STAKES_LIST.find(s => s.id === stakeId) || STAKES_LIST[0];
+      horses = found.horses.map(h => ({
+        ...h,
+        winRate: 0,
+        place2Rate: 0,
+        place3Rate: 0,
+        winEv: 0,
+        placeEv: 0
+      }));
+      runSimulation();
+    }
 
-let horses = [];
-let trialsCount = 5000;
-let editingIdx = null;
-let ticketsOpen = false;
+    function runSimulation() {
+      trialsCount = Number(document.getElementById("trialsSelect").value) || 5000;
+      if (!horses.length) return;
 
-function showToast(msg) {
-  const el = document.getElementById("toastBox");
-  el.textContent = msg;
-  el.style.display = "block";
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2200);
-}
+      const strengths = horses.map(h => {
+        const odds = Math.max(1.1, Number(h.odds) || 10.0);
+        const scoreFactor = Math.exp(((Number(h.score17) || 65) - 70) / 14);
+        const stabFactor = 0.82 + ((Number(h.stability) || 70) / 100) * 0.36;
+        const implied = 1 / odds;
+        return Math.max(0.02, (implied * 0.55 + scoreFactor * 0.45) * stabFactor);
+      });
 
-function calcWaku(num, total) {
-  if (total <= 8) return num;
-  const base = Math.floor(total / 8);
-  const extra = total % 8;
-  let counts = Array(8).fill(base);
-  for (let i = 0; i < extra; i++) counts[7 - i]++;
-  let acc = 0;
-  for (let w = 0; w < 8; w++) {
-    acc += counts[w];
-    if (num <= acc) return w + 1;
-  }
-  return 8;
-}
+      const winCounts = new Array(horses.length).fill(0);
+      const place2Counts = new Array(horses.length).fill(0);
+      const place3Counts = new Array(horses.length).fill(0);
 
-function buildHorsesFromRaw(rawArr) {
-  return rawArr
-    .map(r => {
-      const base = Math.max(0, Math.min(5, Number(r[5]) || 3.0));
-      return {
-        num: Number(r[0]),
-        name: String(r[1]),
-        waku: Number(r[2]) || 1,
-        style: String(r[3]) || "先行",
-        odds: Math.max(1.0, Number(r[4]) || 10.0),
-        stability: Math.max(40, Math.min(98, Number(r[6]) || 75)),
-        topJockey: Boolean(r[7]),
-        items: Array(17).fill(base),
-        score17: Number((base * 20).toFixed(1)),
-        winRate: 0, quinellaRate: 0, placeRate: 0, winEV: 0, placeEV: 0
+      for (let t = 0; t < trialsCount; t++) {
+        const remaining = horses.map((_, idx) => ({
+          idx,
+          weight: strengths[idx] * (0.78 + Math.random() * 0.44)
+        }));
+
+        const order = [];
+        for (let pos = 0; pos < Math.min(3, remaining.length); pos++) {
+          let totalW = 0;
+          for (let i = 0; i < remaining.length; i++) {
+            totalW += remaining[i].weight;
+          }
+          let r = Math.random() * totalW;
+          let pickedIdx = 0;
+          for (let i = 0; i < remaining.length; i++) {
+            r -= remaining[i].weight;
+            if (r <= 0) {
+              pickedIdx = i;
+              break;
+            }
+          }
+          const picked = remaining.splice(pickedIdx, 1)[0];
+          order.push(picked.idx);
+        }
+
+        if (order[0] !== undefined) {
+          winCounts[order[0]]++;
+          place2Counts[order[0]]++;
+          place3Counts[order[0]]++;
+        }
+        if (order[1] !== undefined) {
+          place2Counts[order[1]]++;
+          place3Counts[order[1]]++;
+        }
+        if (order[2] !== undefined) {
+          place3Counts[order[2]]++;
+        }
+      }
+
+      horses.forEach((h, idx) => {
+        const winProb = winCounts[idx] / trialsCount;
+        const place2Prob = place2Counts[idx] / trialsCount;
+        const place3Prob = place3Counts[idx] / trialsCount;
+        const odds = Math.max(1.1, Number(h.odds) || 10.0);
+        const estPlaceOdds = Math.max(1.1, 1 + (odds - 1) * 0.28);
+
+        h.winRate = +(winProb * 100).toFixed(1);
+        h.place2Rate = +(place2Prob * 100).toFixed(1);
+        h.place3Rate = +(place3Prob * 100).toFixed(1);
+        h.winEv = +(winProb * odds).toFixed(2);
+        h.placeEv = +(place3Prob * estPlaceOdds).toFixed(2);
+      });
+
+      computeAxes();
+      renderAxesCards();
+      renderTable();
+    }
+
+    function computeAxes() {
+      if (!horses.length) {
+        currentAxes = { axisA: null, axisB: null, axisC: null };
+        return;
+      }
+
+      // 軸A：安定軸（複勝率・連対率・安定度トップ）
+      const axisA = [...horses].sort((a, b) => {
+        if (b.place3Rate !== a.place3Rate) return b.place3Rate - a.place3Rate;
+        if (b.place2Rate !== a.place2Rate) return b.place2Rate - a.place2Rate;
+        return b.stability - a.stability;
+      })[0];
+
+      // 軸B：期待値軸（複勝期待値・単勝期待値最上位）
+      const axisB = [...horses].sort((a, b) => {
+        const evSumA = a.placeEv + a.winEv * 0.85;
+        const evSumB = b.placeEv + b.winEv * 0.85;
+        if (evSumB !== evSumA) return evSumB - evSumA;
+        return b.winEv - a.winEv;
+      })[0];
+
+      // 軸C：穴軸（10倍以上優先・激走期待値トップ）
+      const longshots = horses.filter(h => Number(h.odds) >= 10.0);
+      const poolC = longshots.length ? longshots : horses;
+      const axisC = [...poolC].sort((a, b) => {
+        const holeA = a.placeEv * 1.1 + a.winEv * 0.9 + (a.place3Rate / 100);
+        const holeB = b.placeEv * 1.1 + b.winEv * 0.9 + (b.place3Rate / 100);
+        return holeB - holeA;
+      })[0];
+
+      currentAxes = {
+        axisA: axisA ? axisA.num : null,
+        axisB: axisB ? axisB.num : null,
+        axisC: axisC ? axisC.num : null
       };
-    })
-    .sort((a, b) => a.num - b.num);
-}
+    }
 
-function generateRaceField(raceObj) {
-  const count = 16;
-  const styles = ["逃げ", "先行", "先行", "差し", "差し", "追込"];
-  const oddsList = [3.4, 5.2, 7.1, 9.6, 12.8, 16.5, 21.0, 26.5, 33.0, 41.0, 52.0, 66.0, 80.0, 95.0, 115.0, 140.0];
-  const rows = [];
-  for (let i = 1; i <= count; i++) {
-    const waku = calcWaku(i, count);
-    const st = styles[(i - 1) % styles.length];
-    const od = oddsList[Math.min(oddsList.length - 1, i - 1)] || 30.0;
-    const sc = Math.max(2.2, Number((4.45 - i * 0.12).toFixed(2)));
-    const stab = Math.max(56, 88 - i * 1.6);
-    const topJ = (waku <= 4 && i <= 8) || i === 1 || i === 2;
-    rows.push([i, `${raceObj.name}・${i}番`, waku, st, od, sc, stab, topJ]);
-  }
-  return buildHorsesFromRaw(rows);
-}
+    function getHorseAxes(horseNum) {
+      const tags = [];
+      if (currentAxes.axisA === horseNum) tags.push({ key: "A", label: "A", cls: "badge-a", title: "軸A：安定軸" });
+      if (currentAxes.axisB === horseNum) tags.push({ key: "B", label: "B", cls: "badge-b", title: "軸B：期待値軸" });
+      if (currentAxes.axisC === horseNum) tags.push({ key: "C", label: "C", cls: "badge-c", title: "軸C：穴軸" });
+      return tags;
+    }
 
-function filterStakesByVenue(keepId) {
-  const v = document.getElementById("venueFilter").value;
-  const s = document.getElementById("surfaceFilter").value;
-  const d = document.getElementById("distFilter").value;
+    function renderAxesCards() {
+      const a = horses.find(h => h.num === currentAxes.axisA) || horses[0];
+      const b = horses.find(h => h.num === currentAxes.axisB) || horses[0];
+      const c = horses.find(h => h.num === currentAxes.axisC) || horses[0];
 
-  const filtered = JRA_STAKES_DB.filter(r => {
-    if (v !== "ALL" && r.venue !== v) return false;
-    if (s !== "ALL" && r.surface !== s) return false;
-    if (d === "SHORT" && r.dist > 1400) return false;
-    if (d === "MILE" && r.dist !== 1600) return false;
-    if (d === "MID" && (r.dist < 1800 || r.dist > 2200)) return false;
-    if (d === "LONG" && r.dist < 2400) return false;
-    return true;
-  });
+      if (a) {
+        document.getElementById("axisANum").textContent = a.num;
+        document.getElementById("axisAName").textContent = a.name;
+        document.getElementById("axisAStyle").textContent = a.style;
+        document.getElementById("axisAOdds").textContent = `想定 ${Number(a.odds).toFixed(1)}倍`;
+        document.getElementById("axisAPlace2").textContent = `${a.place2Rate.toFixed(1)}%`;
+        document.getElementById("axisAPlace3").textContent = `${a.place3Rate.toFixed(1)}%`;
+        document.getElementById("axisAStability").textContent = `${a.stability}%`;
+      }
 
-  const list = filtered.length > 0 ? filtered : JRA_STAKES_DB;
-  const sel = document.getElementById("stakesSelect");
-  sel.innerHTML = list.map(r =>
-    `<option value="${r.id}">[${r.grade}] ${r.name}（${r.venue}・${r.surface}${r.dist}m）</option>`
-  ).join("");
+      if (b) {
+        document.getElementById("axisBNum").textContent = b.num;
+        document.getElementById("axisBName").textContent = b.name;
+        document.getElementById("axisBStyle").textContent = b.style;
+        document.getElementById("axisBOdds").textContent = `想定 ${Number(b.odds).toFixed(1)}倍`;
+        document.getElementById("axisBWinEv").textContent = b.winEv.toFixed(2);
+        document.getElementById("axisBPlaceEv").textContent = b.placeEv.toFixed(2);
+        document.getElementById("axisBScore").textContent = `${Number(b.score17).toFixed(1)}点`;
+      }
 
-  if (keepId && list.some(r => r.id === keepId)) {
-    sel.value = keepId;
-  }
-}
+      if (c) {
+        document.getElementById("axisCNum").textContent = c.num;
+        document.getElementById("axisCName").textContent = c.name;
+        document.getElementById("axisCStyle").textContent = c.style;
+        document.getElementById("axisCOdds").textContent = `想定 ${Number(c.odds).toFixed(1)}倍`;
+        document.getElementById("axisCPlaceEv").textContent = c.placeEv.toFixed(2);
+        document.getElementById("axisCPlace3").textContent = `${c.place3Rate.toFixed(1)}%`;
+        document.getElementById("axisCWinRate").textContent = `${c.winRate.toFixed(1)}%`;
+      }
+    }
 
-function applyStakeById(id) {
-  const race = JRA_STAKES_DB.find(r => r.id === id) || JRA_STAKES_DB[0];
-  document.getElementById("trackName").value = race.venue;
-  document.getElementById("courseDir").value = race.dir;
-  document.getElementById("distMeters").value = race.dist;
-  document.getElementById("biasMode").value = race.bias;
-  document.getElementById("courseBadge").textContent = `${race.grade} / ${race.venue}${race.dist}m`;
-  document.getElementById("courseNote").textContent = `💡 ${race.name}（${race.venue}${race.dir.replace("・", "")}${race.dist}m）：${race.note}`;
+    function renderTable() {
+      const tbody = document.getElementById("horseTableBody");
+      const sorted = [...horses].sort((a, b) => {
+        const va = a[sortKey];
+        const vb = b[sortKey];
+        if (typeof va === "string" || typeof vb === "string") {
+          return sortAsc ? String(va).localeCompare(String(vb), "ja") : String(vb).localeCompare(String(va), "ja");
+        }
+        return sortAsc ? (va - vb) : (vb - va);
+      });
 
-  if (race.id === "hanshin_jf") {
-    horses = buildHorsesFromRaw(HANSHIN_JF_DATA);
-  } else if (race.id === "champions_cup") {
-    horses = buildHorsesFromRaw(CHAMPIONS_DATA);
-  } else {
-    horses = generateRaceField(race);
-  }
+      tbody.innerHTML = "";
+      sorted.forEach(h => {
+        const tr = document.createElement("tr");
+        const badges = getHorseAxes(h.num)
+          .map(tag => `<span class="badge-axis ${tag.cls}" title="${tag.title}">${tag.label}</span>`)
+          .join("");
 
-  updateStyleCounts();
-  runSimulation();
-  showToast(`[${race.grade}] ${race.name}（${race.venue}）を反映しました`);
-}
+        tr.innerHTML = `
+          <td class="num-bold">${h.num}</td>
+          <td>${h.waku}</td>
+          <td>
+            <div class="horse-cell">
+              <input type="text" class="horse-name-input" data-id="${h.num}" data-field="name" value="${escapeHtml(h.name)}" />
+              <span class="axis-badges">${badges}</span>
+            </div>
+          </td>
+          <td>
+            <select data-id="${h.num}" data-field="style">
+              <option value="逃げ" ${h.style === "逃げ" ? "selected" : ""}>逃げ</option>
+              <option value="先行" ${h.style === "先行" ? "selected" : ""}>先行</option>
+              <option value="差し" ${h.style === "差し" ? "selected" : ""}>差し</option>
+              <option value="追込" ${h.style === "追込" ? "selected" : ""}>追込</option>
+            </select>
+          </td>
+          <td class="num-bold">${Number(h.score17).toFixed(1)}</td>
+          <td>${h.stability}%</td>
+          <td>
+            <input type="number" step="0.1" min="1.0" class="odds-input" data-id="${h.num}" data-field="odds" value="${Number(h.odds).toFixed(1)}" />
+          </td>
+          <td class="${h.winRate >= 10 ? "win-high" : ""}">${h.winRate.toFixed(1)}%</td>
+          <td>${h.place2Rate.toFixed(1)}%</td>
+          <td>${h.place3Rate.toFixed(1)}%</td>
+          <td class="${h.winEv >= 1.0 ? "ev-amber" : ""}">${h.winEv.toFixed(2)}</td>
+          <td class="${h.placeEv >= 1.0 ? "ev-purple" : ""}">${h.placeEv.toFixed(2)}</td>
+          <td>
+            <button class="btn-danger-sm" data-remove="${h.num}" title="削除">×</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
 
-function onTopRaceChange() {
-  const id = document.getElementById("topRaceSelector").value;
-  document.getElementById("venueFilter").value = "ALL";
-  document.getElementById("surfaceFilter").value = "ALL";
-  document.getElementById("distFilter").value = "ALL";
-  filterStakesByVenue(id);
-  document.getElementById("stakesSelect").value = id;
-  applyStakeById(id);
-}
+      tbody.querySelectorAll("input, select").forEach(el => {
+        el.addEventListener("change", handleRowEdit);
+      });
 
-function onStakesChange() {
-  const id = document.getElementById("stakesSelect").value;
-  if (id === "hanshin_jf" || id === "champions_cup") {
-    document.getElementById("topRaceSelector").value = id;
-  }
-  applyStakeById(id);
-}
+      tbody.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetNum = Number(btn.getAttribute("data-remove"));
+          horses = horses.filter(x => x.num !== targetNum);
+          computeAxes();
+          renderAxesCards();
+          renderTable();
+          showToast(`馬番 ${targetNum} を削除しました`);
+        });
+      });
+    }
 
-function updateCourseBanner() {
-  const t = document.getElementById("trackName").value || "阪神";
-  const d = document.getElementById("distMeters").value || "1600";
-  document.getElementById("courseBadge").textContent = `重賞 / ${t}${d}m`;
-  runSimulation();
-}
+    function handleRowEdit(e) {
+      const el = e.target;
+      const num = Number(el.getAttribute("data-id"));
+      const field = el.getAttribute("data-field");
+      const target = horses.find(h => h.num === num);
+      if (!target) return;
 
-function updateStyleCounts() {
-  let nige = 0, senko = 0, sashi = 0, oikomi = 0;
-  horses.forEach(h => {
-    if (h.style === "逃げ") nige++;
-    else if (h.style === "先行") senko++;
-    else if (h.style === "差し") sashi++;
-    else oikomi++;
-  });
-  document.getElementById("cntNige").textContent = `${nige}頭`;
-  document.getElementById("cntSenko").textContent = `${senko}頭`;
-  document.getElementById("cntSashi").textContent = `${sashi}頭`;
-  document.getElementById("cntOikomi").textContent = `${oikomi}頭`;
-}
+      if (field === "name" || field === "style") {
+        target[field] = el.value;
+        renderAxesCards();
+        renderTable();
+      } else if (field === "odds") {
+        const val = Math.max(1.0, Number(el.value) || 1.0);
+        target.odds = +val.toFixed(1);
+        runSimulation();
+      }
+    }
 
-function autoCalcPaceFromStyles() {
-  updateStyleCounts();
-  const total = Math.max(1, horses.length);
-  let front = 0;
-  horses.forEach(h => {
-    if (h.style === "逃げ") front += 2.0;
-    else if (h.style === "先行") front += 1.0;
-  });
-  const ratio = Math.min(1, front / (total * 0.75));
-  const high = Math.round(18 + ratio * 42);
-  const slow = Math.round(35 - ratio * 22);
-  const mid = Math.max(0, 100 - high - slow);
-  setPaceValues(high, mid, slow);
-  showToast("脚質分布から展開ペース確率を再計算しました");
-}
+    function generate5000BetPlan() {
+      const a = horses.find(h => h.num === currentAxes.axisA);
+      const b = horses.find(h => h.num === currentAxes.axisB);
+      const c = horses.find(h => h.num === currentAxes.axisC);
+      const box = document.getElementById("betPlanBox");
+      const list = document.getElementById("betPlanList");
 
-function setPaceValues(high, mid, slow) {
-  const sum = Math.max(1, high + mid + slow);
-  const h = Math.round((high / sum) * 100);
-  const m = Math.round((mid / sum) * 100);
-  const s = Math.max(0, 100 - h - m);
-  document.getElementById("sliderHigh").value = h;
-  document.getElementById("sliderMid").value = m;
-  document.getElementById("sliderSlow").value = s;
-  renderPaceBars(h, m, s);
-}
+      const picks = [
+        a ? { label: `[軸A] ${a.num}番 ${a.name}`, type: "複勝・ワイド軸", stake: 2000, note: `複勝率 ${a.place3Rate.toFixed(1)}%` } : null,
+        b ? { label: `[軸B] ${b.num}番 ${b.name}`, type: "単勝・複勝期待値", stake: 1800, note: `単勝EV ${b.winEv.toFixed(2)} / 複勝EV ${b.placeEv.toFixed(2)}` } : null,
+        c ? { label: `[軸C] ${c.num}番 ${c.name}`, type: "穴複勝・ワイド流し", stake: 1200, note: `想定 ${Number(c.odds).toFixed(1)}倍 / 複勝EV ${c.placeEv.toFixed(2)}` } : null
+      ].filter(Boolean);
 
-function syncPaceSliders(changed) {
-  let h = Number(document.getElementById("sliderHigh").value);
-  let m = Number(document.getElementById("sliderMid").value);
-  let s = Number(document.getElementById("sliderSlow").value);
-  if (changed === "high") {
-    const rem = Math.max(0, 100 - h);
-    const ratio = (m + s) > 0 ? m / (m + s) : 0.5;
-    m = Math.round(rem * ratio);
-    s = rem - m;
-  } else if (changed === "mid") {
-    const rem = Math.max(0, 100 - m);
-    const ratio = (h + s) > 0 ? h / (h + s) : 0.5;
-    h = Math.round(rem * ratio);
-    s = rem - h;
-  } else {
-    const rem = Math.max(0, 100 - s);
-    const ratio = (h + m) > 0 ? h / (h + m) : 0.5;
-    h = Math.round(rem * ratio);
-    m = rem - h;
-  }
-  document.getElementById("sliderHigh").value = h;
-  document.getElementById("sliderMid").value = m;
-  document.getElementById("sliderSlow").value = s;
-  renderPaceBars(h, m, s);
-  runSimulation();
-}
+      list.innerHTML = picks.map(p => `
+        <div class="plan-item">
+          <div style="font-weight:800; margin-bottom:4px;">${escapeHtml(p.label)} — <span style="color:#34d399;">${p.stake.toLocaleString()}円</span></div>
+          <div style="color:#94a3b8; font-size:0.8rem;">${escapeHtml(p.type)}（${escapeHtml(p.note)}）</div>
+        </div>
+      `).join("");
 
-function renderPaceBars(h, m, s) {
-  document.getElementById("pctHigh").textContent = `${h}%`;
-  document.getElementById("pctMid").textContent = `${m}%`;
-  document.getElementById("pctSlow").textContent = `${s}%`;
-  document.getElementById("barHigh").style.width = `${h}%`;
-  document.getElementById("barMid").style.width = `${m}%`;
-  document.getElementById("barSlow").style.width = `${s}%`;
-}
+      box.classList.add("active");
+      showToast("5,000円 傾斜配分買い目を生成しました");
+    }
 
-function setTrials(n) {
-  trialsCount = n;
-  [2500, 5000, 10000].forEach(v => {
-    document.getElementById(`tr${v}`).classList.toggle("active", v === n);
-  });
-  runSimulation();
-}
+    function exportCsv() {
+      const header = "馬番,馬名,枠番,脚質,想定オッズ,17項目スコア(100点満点),1着率(%),複勝率(%),単勝EV,複勝EV";
+      const rows = horses.map(h =>
+        `${h.num},"${String(h.name).replace(/"/g, '""')}",${h.waku},${h.style},${h.odds},${h.score17.toFixed(1)},${h.winRate.toFixed(1)},${h.place3Rate.toFixed(1)},${h.winEv.toFixed(2)},${h.placeEv.toFixed(2)}`
+      );
+      const blob = new Blob(["\uFEFF" + [header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "turf_quant_17_simulation.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSVを出力しました");
+    }
 
-function calcHorseRating(h, biasMode, pHigh, pMid, pSlow) {
-  const avg5 = h.items.reduce((a, b) => a + Number(b || 0), 0) / 17;
-  h.score17 = Number((avg5 * 20).toFixed(1));
-  const safeOdds = Math.max(1.1, Number(h.odds) || 10.0);
-  const marketScore = Math.max(0, 5.0 - Math.log(safeOdds) * 0.92);
+    function saveLocalState() {
+      try {
+        localStorage.setItem("tq17_state_v2", JSON.stringify({ horses, trialsCount }));
+        showToast("ブラウザに現在の設定とスコアを保存しました");
+      } catch (e) {
+        showToast("保存できませんでした");
+      }
+    }
 
-  let adj = 0;
-  if (biasMode === "inner_heavy") {
-    if (h.waku <= 3) adj += 0.35;
-    else if (h.waku === 4) adj += 0.22;
-    else if (h.waku >= 7) adj -= 0.24;
-  } else if (biasMode === "outer") {
-    if (h.waku >= 6) adj += 0.25;
-    else if (h.waku <= 2) adj -= 0.15;
-  }
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-  if (h.topJockey && h.waku <= 4) adj += 0.35;
-  else if (h.topJockey) adj += 0.14;
+    document.addEventListener("DOMContentLoaded", function () {
+      const selectEl = document.getElementById("stakesSelect");
+      const targetStakes = filterStakesByVenue("hanshin");
+      selectEl.innerHTML = targetStakes.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+      selectEl.value = "hanshin_jf";
 
-  const wH = pHigh / 100, wM = pMid / 100, wS = pSlow / 100;
-  if (h.style === "逃げ") adj += (wS * 0.45) + (wM * 0.10) - (wH * 0.35);
-  else if (h.style === "先行") adj += (wS * 0.32) + (wM * 0.22) - (wH * 0.08);
-  else if (h.style === "差し") adj += (wH * 0.35) + (wM * 0.20) - (wS * 0.08);
-  else adj += (wH * 0.28) - (wS * 0.25);
+      selectEl.addEventListener("change", () => applyStakeId(selectEl.value));
+      document.getElementById("trialsSelect").addEventListener("change", runSimulation);
+      document.getElementById("runSimBtn").addEventListener("click", () => {
+        runSimulation();
+        showToast("モンテカルロシミュレーションを更新しました");
+      });
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+      document.getElementById("saveStateBtn").addEventListener("click", saveLocalState);
+      document.getElementById("autoBetBtn").addEventListener("click", generate5000BetPlan);
+      document.getElementById("editPanelBtn").addEventListener("click", () => {
+        showToast("表内の馬名・脚質・想定オッズを直接編集できます");
+      });
+      document.getElementById("addHorseBtn").addEventListener("click", () => {
+        const nextNum = horses.length ? Math.max(...horses.map(h => h.num)) + 1 : 1;
+        horses.push({
+          num: nextNum,
+          waku: Math.min(8, Math.ceil(nextNum / 2)),
+          name: `追加馬${nextNum}`,
+          style: "差し",
+          score17: 72.0,
+          stability: 72,
+          odds: 15.0,
+          winRate: 0,
+          place2Rate: 0,
+          place3Rate: 0,
+          winEv: 0,
+          placeEv: 0
+        });
+        runSimulation();
+        showToast(`馬番 ${nextNum} を追加しました`);
+      });
 
-  if (safeOdds >= 50) adj -= 0.25;
-  return (avg5 * 1.35) + (marketScore * 0.72) + adj;
-}
+      document.querySelectorAll("th[data-sort]").forEach(th => {
+        th.addEventListener("click", () => {
+          const key = th.getAttribute("data-sort");
+          if (sortKey === key) {
+            sortAsc = !sortAsc;
+          } else {
+            sortKey = key;
+            sortAsc = key === "num" || key === "waku";
+          }
+          renderTable();
+        });
+      });
 
-function runSimulation() {
-  if (horses.length < 3) return;
-  const t0 = performance.now();
-  const biasMode = document.getElementById("biasMode").value;
-  const pHigh = Number(document.getElementById("sliderHigh").value);
-  const pMid = Number(document.getElementById("sliderMid").value);
-  const pSlow = Number(document.getElementById("sliderSlow").value);
-
-  const ratings = horses.map(h => calcHorseRating(h, biasMode, pHigh, pMid, pSlow));
-  const wins = Array(horses.length).fill(0);
-  const quinellas = Array(horses.length).fill(0);
-  const places = Array(horses.length).fill(0);
-
-  for (let t = 0; t < trialsCount; t++) {
-    const scores = ratings.map((r, idx) => {
-      const stabFactor = 1.32 - ((horses[idx].stability || 75) / 100) * 0.42;
-      const u1 = Math.random() || 1e-6;
-      const u2 = Math.random();
-      const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
-      return r + z * stabFactor;
+      applyStakeId("hanshin_jf");
     });
-    const order = scores.map((s, i) => ({ s, i })).sort((a, b) => b.s - a.s);
-    wins[order[0].i]++;
-    quinellas[order[0].i]++;
-    quinellas[order[1].i]++;
-    places[order[0].i]++;
-    places[order[1].i]++;
-    places[order[2].i]++;
-  }
-
-  horses.forEach((h, i) => {
-    h.winRate = (wins[i] / trialsCount) * 100;
-    h.quinellaRate = (quinellas[i] / trialsCount) * 100;
-    h.placeRate = (places[i] / trialsCount) * 100;
-    const estPlaceOdds = Math.max(1.1, 1.0 + (h.odds - 1.0) * 0.26);
-    h.winEV = Number(((h.winRate / 100) * h.odds).toFixed(2));
-    h.placeEV = Number(((h.placeRate / 100) * estPlaceOdds).toFixed(2));
-  });
-
-  const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
-  document.getElementById("execMeta").textContent = `${elapsed}s (${trialsCount.toLocaleString()}回)`;
-
-  renderAxisCards();
-  renderTable();
-  if (ticketsOpen) renderTickets();
-}
-
-function renderAxisCards() {
-  const axisA = [...horses].sort((a, b) => (b.placeRate + b.quinellaRate) - (a.placeRate + a.quinellaRate))[0];
-  const axisB = [...horses].sort((a, b) => (b.winEV * 0.6 + b.placeEV * 0.8) - (a.winEV * 0.6 + a.placeEV * 0.8))[0];
-  const holePool = horses.filter(h => h.odds >= 10.0);
-  const axisC = (holePool.length > 0 ? holePool : horses)
-    .sort((a, b) => (b.placeRate * Math.min(b.odds, 45)) - (a.placeRate * Math.min(a.odds, 45)))[0];
-
-  document.getElementById("axisCardsGrid").innerHTML = `
-    <div class="axis-card a">
-      <div>
-        <div class="axis-top">
-          <span class="axis-badge">軸A：安定軸（複勝率・連対率トップ）</span>
-          <span style="font-size:0.78rem; color:var(--muted);">想定 ${axisA.odds.toFixed(1)}倍</span>
-        </div>
-        <div class="axis-horse">
-          <span class="num-chip">${axisA.num}</span>
-          <span class="axis-name">${axisA.name}</span>
-          <span class="style-tag">${axisA.style}</span>
-        </div>
-      </div>
-      <div class="axis-metrics">
-        <div><div class="m-lbl">連対率</div><div class="m-val">${axisA.quinellaRate.toFixed(1)}%</div></div>
-        <div><div class="m-lbl">複勝率</div><div class="m-val">${axisA.placeRate.toFixed(1)}%</div></div>
-        <div><div class="m-lbl">安定度</div><div class="m-val" style="color:#eef6fa;">${axisA.stability}%</div></div>
-      </div>
-    </div>
-
-    <div class="axis-card b">
-      <div>
-        <div class="axis-top">
-          <span class="axis-badge">軸B：期待値軸（複勝・単勝EV最上位）</span>
-          <span style="font-size:0.78rem; color:var(--muted);">想定 ${axisB.odds.toFixed(1)}倍</span>
-        </div>
-        <div class="axis-horse">
-          <span class="num-chip">${axisB.num}</span>
-          <span class="axis-name b-highlight">${axisB.name}</span>
-          <span class="style-tag">${axisB.style}</span>
-        </div>
-      </div>
-      <div class="axis-metrics">
-        <div><div class="m-lbl">単勝期待値</div><div class="m-val">${axisB.winEV.toFixed(2)}</div></div>
-        <div><div class="m-lbl">複勝期待値</div><div class="m-val">${axisB.placeEV.toFixed(2)}</div></div>
-        <div><div class="m-lbl">17項目点</div><div class="m-val" style="color:#eef6fa;">${axisB.score17.toFixed(1)}点</div></div>
-      </div>
-    </div>
-
-    <div class="axis-card c">
-      <div>
-        <div class="axis-top">
-          <span class="axis-badge">軸C：穴軸（10倍以上・激走期待値）</span>
-          <span style="font-size:0.78rem; color:var(--muted);">想定 ${axisC.odds.toFixed(1)}倍</span>
-        </div>
-        <div class="axis-horse">
-          <span class="num-chip">${axisC.num}</span>
-          <span class="axis-name">${axisC.name}</span>
-          <span class="style-tag">${axisC.style}</span>
-        </div>
-      </div>
-      <div class="axis-metrics">
-        <div><div class="m-lbl">複勝期待値</div><div class="m-val">${axisC.placeEV.toFixed(2)}</div></div>
-        <div><div class="m-lbl">3着内率</div><div class="m-val">${axisC.placeRate.toFixed(1)}%</div></div>
-        <div><div class="m-lbl">1着率</div><div class="m-val">${axisC.winRate.toFixed(1)}%</div></div>
-      </div>
-    </div>
-  `;
-}
-
-function renderTable() {
-  horses.sort((a, b) => a.num - b.num);
-  const tbody = document.getElementById("horseRows");
-  tbody.innerHTML = "";
-  horses.forEach((h, idx) => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td class="td-num">${h.num}</td>
-      <td><span style="font-weight:700; color:#94a3b8;">${h.waku}</span></td>
-      <td class="left"><input type="text" class="td-name-inp" value="${h.name}" onchange="inlineEdit(${idx}, 'name', this.value)"></td>
-      <td>
-        <select class="td-style-sel" onchange="inlineEdit(${idx}, 'style', this.value)">
-          <option value="逃げ" ${h.style==='逃げ'?'selected':''}>逃げ</option>
-          <option value="先行" ${h.style==='先行'?'selected':''}>先行</option>
-          <option value="差し" ${h.style==='差し'?'selected':''}>差し</option>
-          <option value="追込" ${h.style==='追込'?'selected':''}>追込</option>
-        </select>
-      </td>
-      <td class="score-bold">${h.score17.toFixed(1)}</td>
-      <td>${h.stability}%</td>
-      <td><input type="number" step="0.1" min="1.0" class="td-odds-inp" value="${h.odds}" onchange="inlineEdit(${idx}, 'odds', Number(this.value))"></td>
-      <td class="win-val">${h.winRate.toFixed(1)}%</td>
-      <td>${h.quinellaRate.toFixed(1)}%</td>
-      <td>${h.placeRate.toFixed(1)}%</td>
-      <td class="${h.winEV >= 1.0 ? 'ev-hot' : 'ev-val'}">${h.winEV.toFixed(2)}</td>
-      <td class="${h.placeEV >= 1.0 ? 'ev-hot' : 'ev-val'}">${h.placeEV.toFixed(2)}</td>
-      <td>
-        <button class="sm" style="background:#064e3b; border-color:#10b981; color:#6ee7b7;" onclick="openItemsModal(${idx})">17項目編集</button>
-        <button class="sm btn-danger" onclick="deleteHorse(${idx})">×</button>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-function inlineEdit(idx, key, val) {
-  horses[idx][key] = val;
-  if (key === "style") updateStyleCounts();
-  runSimulation();
-}
-
-function addHorse() {
-  const nextNum = horses.length > 0 ? Math.max(...horses.map(h => h.num)) + 1 : 1;
-  const total = Math.max(nextNum, horses.length + 1);
-  horses.push({
-    num: nextNum,
-    name: `追加馬${nextNum}`,
-    waku: calcWaku(nextNum, total),
-    style: "先行",
-    odds: 15.0,
-    stability: 72,
-    topJockey: false,
-    items: Array(17).fill(3.2),
-    score17: 64.0,
-    winRate: 0, quinellaRate: 0, placeRate: 0, winEV: 0, placeEV: 0
-  });
-  updateStyleCounts();
-  runSimulation();
-}
-
-function deleteHorse(idx) {
-  if (horses.length <= 4) {
-    showToast("最低4頭は必要です");
-    return;
-  }
-  horses.splice(idx, 1);
-  updateStyleCounts();
-  runSimulation();
-}
-
-function toggleSection(mode) {
-  if (mode === "table") {
-    document.getElementById("mainTableWrap").style.display = "block";
-    document.getElementById("btnShowTable").classList.add("btn-active-tab");
-  } else {
-    ticketsOpen = !ticketsOpen;
-    document.getElementById("ticketsDrawer").classList.toggle("open", ticketsOpen);
-    if (ticketsOpen) renderTickets();
-  }
-}
-
-function renderTickets() {
-  const ranked = [...horses].sort((a, b) => b.placeRate - a.placeRate);
-  const axis = ranked[0];
-  const candidates = ranked.slice(1);
-  const opponents = [];
-  let holeCount = 0;
-
-  for (const c of candidates) {
-    if (opponents.length >= 5) break;
-    if (c.waku <= 4 && c.topJockey && c.odds < 40) opponents.push(c);
-  }
-  for (const c of candidates) {
-    if (opponents.length >= 5) break;
-    if (opponents.some(o => o.num === c.num)) continue;
-    if (c.odds >= 30) {
-      if (holeCount >= 1) continue;
-      holeCount++;
-    }
-    opponents.push(c);
-  }
-  for (const c of candidates) {
-    if (opponents.length >= 5) break;
-    if (!opponents.some(o => o.num === c.num)) opponents.push(c);
-  }
-
-  const oppSorted = [...opponents].sort((a, b) => a.odds - b.odds);
-  const trioList = [];
-  for (let i = 0; i < oppSorted.length; i++) {
-    for (let j = i + 1; j < oppSorted.length; j++) {
-      const nums = [axis.num, oppSorted[i].num, oppSorted[j].num].sort((a, b) => a - b);
-      const est = Math.max(4.0, axis.odds * oppSorted[i].odds * oppSorted[j].odds * 0.22);
-      trioList.push({ label: nums.join(" - "), est, amt: 100 });
-    }
-  }
-  trioList.sort((a, b) => a.est - b.est);
-  if (trioList.length >= 3) {
-    trioList[0].amt = 500;
-    trioList[1].amt = 400;
-    trioList[2].amt = 400;
-  }
-
-  const quinList = oppSorted.map((o, idx) => {
-    const pair = [axis.num, o.num].sort((a, b) => a - b);
-    const est = Math.max(2.5, axis.odds * o.odds * 0.42);
-    const amt = idx === 0 ? 400 : (idx === 1 ? 300 : 100);
-    return { label: pair.join(" - "), name: o.name, est, amt };
-  });
-
-  const top3 = [axis, oppSorted[0], oppSorted[1]].sort((a, b) => a.num - b.num);
-
-  document.getElementById("ticketsContent").innerHTML = `
-    <div class="t-box">
-      <div style="font-weight:800; color:#34d399;">① 3連複 軸1頭流し（10点 / 計2,000円）</div>
-      <div style="font-size:0.74rem; color:var(--muted);">軸：<strong>[${axis.num}] ${axis.name}</strong> ／ 相手：${opponents.map(o => `${o.num}${o.name}`).join("・")}</div>
-      ${trioList.map(x => `
-        <div class="t-line ${x.amt > 100 ? 'top' : ''}">
-          <span>${x.label} <span style="font-size:0.7rem; color:var(--muted);">(${x.est.toFixed(1)}倍)</span></span>
-          <strong style="color:${x.amt > 100 ? '#fbbf24' : '#34d399'};">${x.amt}円</strong>
-        </div>
-      `).join("")}
-    </div>
-
-    <div class="t-box">
-      <div style="font-weight:800; color:#fbbf24;">② 馬連 軸流し（5点・傾斜配分 / 計1,000円）</div>
-      <div style="font-size:0.74rem; color:var(--muted);">軸：<strong>[${axis.num}] ${axis.name}</strong>（低配当ラインのトリガミ防止）</div>
-      ${quinList.map(x => `
-        <div class="t-line ${x.amt > 100 ? 'top' : ''}">
-          <span>${x.label} <span style="font-size:0.7rem; color:var(--muted);">(${x.name} / ~${x.est.toFixed(1)}倍)</span></span>
-          <strong style="color:${x.amt > 100 ? '#fbbf24' : '#34d399'};">${x.amt}円</strong>
-        </div>
-      `).join("")}
-    </div>
-
-    <div class="t-box">
-      <div style="font-weight:800; color:#c084fc;">③ 3連単BOX（1,000円）＋ WIN5（1,000円）</div>
-      <div style="background:#101b24; padding:8px; border-radius:7px; border:1px solid var(--border);">
-        <div style="font-weight:700; font-size:0.84rem;">3連単 上位3頭BOX：${top3.map(h => h.num).join(" - ")}（6通り）</div>
-        <div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">6通り×100円（600円）＋ 最有力1着固定2点×200円（400円）</div>
-      </div>
-      <div style="background:#101b24; padding:8px; border-radius:7px; border:1px solid var(--border);">
-        <div style="font-weight:700; font-size:0.84rem; color:#38bdf8;">WIN5 厳選枠（10通り / 1,000円）</div>
-        <div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">
-          ・WIN1は「1番人気＋厳選2頭＝3頭」固定<br>
-          ・1点突破は「1.5倍以下・距離短縮・520kg以上・川田/ルメール」のみ<br>
-          ・WIN1の1番人気が5〜6倍以上の混戦日は見送り
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function openItemsModal(idx) {
-  editingIdx = idx;
-  const h = horses[idx];
-  document.getElementById("itemsModalTitle").textContent = `${h.num}番 ${h.name} — 17項目スコア編集 (0.0〜5.0)`;
-  document.getElementById("itemsGrid").innerHTML = ITEMS_17.map((lbl, i) => `
-    <div class="item-cell">
-      <span>${lbl}</span>
-      <input type="number" step="0.1" min="0" max="5" id="sc_item_${i}" value="${h.items[i]}">
-    </div>
-  `).join("");
-  document.getElementById("itemsModal").classList.add("open");
-}
-function closeItemsModal() { document.getElementById("itemsModal").classList.remove("open"); }
-function saveItemsModal() {
-  if (editingIdx === null) return;
-  const arr = [];
-  for (let i = 0; i < 17; i++) {
-    const v = parseFloat(document.getElementById(`sc_item_${i}`).value);
-    arr.push(isNaN(v) ? 3.0 : Math.max(0, Math.min(5, v)));
-  }
-  horses[editingIdx].items = arr;
-  closeItemsModal();
-  runSimulation();
-  showToast("17項目スコアを反映しました");
-}
-
-function openCsvModal() {
-  document.getElementById("csvTextarea").value = horses
-    .map(h => `${h.num},${h.name},${h.waku},${h.style},${h.odds},${(h.score17 / 20).toFixed(2)},${h.topJockey ? 1 : 0}`)
-    .join("\n");
-  document.getElementById("csvModal").classList.add("open");
-}
-function closeCsvModal() { document.getElementById("csvModal").classList.remove("open"); }
-function toHalf(s) { return String(s).replace(/[０-９．]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)); }
-
-function applyCsvImport() {
-  const lines = document.getElementById("csvTextarea").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const list = [];
-  lines.forEach(line => {
-    const cols = (line.includes("\t") ? line.split("\t") : line.split(",")).map(c => c.trim());
-    const num = parseInt(toHalf(cols[0] || "").replace(/[^0-9]/g, ""), 10);
-    if (isNaN(num) || num < 1 || num > 18) return;
-    const name = cols[1] || `馬${num}`;
-    const waku = Math.min(8, Math.max(1, parseInt(toHalf(cols[2] || "1").replace(/[^0-9]/g, ""), 10) || 1));
-    const stRaw = cols[3] || "先行";
-    const style = ["逃げ", "先行", "差し", "追込"].includes(stRaw) ? stRaw : "先行";
-    const odds = Math.max(1.0, parseFloat(toHalf(cols[4] || "12.0").replace(/[^0-9.]/g, "")) || 12.0);
-    const base5 = Math.max(0, Math.min(5, parseFloat(toHalf(cols[5] || "3.5").replace(/[^0-9.]/g, "")) || 3.5));
-    const topJ = cols[6] === "1" || (cols[6] || "").toLowerCase() === "true";
-    list.push([num, name, waku, style, odds, base5, 76, topJ]);
-  });
-  if (list.length < 3) {
-    showToast("有効な出走馬データ（3頭以上）を確認してください");
-    return;
-  }
-  horses = buildHorsesFromRaw(list);
-  closeCsvModal();
-  updateStyleCounts();
-  runSimulation();
-  showToast(`${horses.length}頭を馬番順で取り込みました`);
-}
-
-function exportCsv() {
-  const header = "馬番,馬名,枠番,脚質,想定オッズ,17項目スコア(100点満点),1着率(%),複勝率(%),単勝EV,複勝EV";
-  const rows = horses.map(h =>
-    `${h.num},"${h.name}",${h.waku},${h.style},${h.odds},${h.score17.toFixed(1)},${h.winRate.toFixed(1)},${h.placeRate.toFixed(1)},${h.winEV.toFixed(2)},${h.placeEV.toFixed(2)}`
-  );
-  const blob = new Blob(["\uFEFF" + [header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "turf_quant_17_simulation.csv";
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("CSVを出力しました");
-}
-
-function saveLocalState() {
-  try {
-    localStorage.setItem("tq17_state_v2", JSON.stringify({ horses, trialsCount }));
-    showToast("ブラウザに現在の設定とスコアを保存しました");
-  } catch (e) {
-    showToast("保存できませんでした");
-  }
-}
-
-document.addEventListener("DOMContentLoaded", function() {
-  filterStakesByVenue("hanshin_jf");
-  document.getElementById("stakesSelect").value = "hanshin_jf";
-  applyStakeById("hanshin_jf");
-});
-</script>
+  </script>
 </body>
 </html>
