@@ -179,7 +179,7 @@
     .mid-note { font-size: 11px; color: var(--text-muted); }
 
     .table-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 1120px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1140px; }
 
     th {
       background: #0b111e; color: var(--text-sub); font-size: 11px; font-weight: 800;
@@ -196,6 +196,7 @@
 
     .name-cell { display: inline-flex; align-items: center; gap: 6px; }
     .name-input { width: 158px; font-weight: 700; }
+    .stab-input { width: 54px; text-align: right; font-weight: 700; }
     .odds-input { width: 68px; text-align: right; font-weight: 800; }
 
     .abc-group { display: inline-flex; align-items: center; gap: 3px; }
@@ -221,14 +222,39 @@
       padding: 4px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
+    /* Integrated 5,000 JPY Bet Panel */
     .bet-panel {
-      margin-top: 14px; background: var(--bg-panel); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 16px; display: none;
+      margin-top: 14px; background: var(--bg-panel); border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px; padding: 15px 17px; display: none;
     }
     .bet-panel.show { display: block; }
-    .bet-title { font-size: 13px; font-weight: 900; color: #fbbf24; margin-bottom: 10px; }
-    .bet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
-    .bet-card { background: var(--bg-panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 10px 12px; }
+    .bet-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .bet-title { font-size: 14px; font-weight: 900; color: #fbbf24; }
+    .bet-summary-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .bet-pill {
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 6px;
+      background: var(--bg-panel-2); border: 1px solid var(--border-soft); color: var(--text-main);
+    }
+    .bet-rationale {
+      font-size: 11px; color: #cbd5e1; background: rgba(15, 23, 42, 0.8);
+      border-left: 3px solid #10b981; padding: 7px 10px; border-radius: 6px; margin-bottom: 12px;
+    }
+    .bet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+    .bet-card {
+      background: var(--bg-panel-2); border: 1px solid var(--border-soft);
+      border-radius: 9px; padding: 11px 13px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .bet-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .bet-type-tag {
+      font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 5px;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .bet-amt { font-size: 14px; font-weight: 900; color: #34d399; }
+    .bet-horses { font-size: 13px; font-weight: 800; color: var(--text-main); }
+    .bet-meta { font-size: 11px; color: var(--text-sub); }
 
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #f8fafc;
@@ -332,7 +358,7 @@
         </div>
 
         <div class="course-note" id="courseComment">
-          阪神ジュベナイルF（阪神芝右1600m）：阪神芝1600m（外回り・2歳牝馬G1）：内〜中枠の立ち回りと未脚持続力が鍵。
+          阪神ジュベナイルF（阪神芝右1600m）：外回り・2歳牝馬G1。内〜中枠の立ち回りと末脚持続力が鍵。
         </div>
       </div>
 
@@ -346,8 +372,8 @@
           <div class="style-counts">
             <div class="style-chip"><div class="style-chip-name">逃げ</div><div class="style-chip-num" id="cntEscape">1頭</div></div>
             <div class="style-chip"><div class="style-chip-name">先行</div><div class="style-chip-num" id="cntLead">7頭</div></div>
-            <div class="style-chip"><div class="style-chip-name">差し</div><div class="style-chip-num" id="cntStalk">9頭</div></div>
-            <div class="style-chip"><div class="style-chip-name">追込</div><div class="style-chip-num" id="cntCloser">1頭</div></div>
+            <div class="style-chip"><div class="style-chip-name">差し</div><div class="style-chip-num" id="cntStalk">8頭</div></div>
+            <div class="style-chip"><div class="style-chip-name">追込</div><div class="style-chip-num" id="cntCloser">2頭</div></div>
           </div>
 
           <div class="pace-bar-item">
@@ -384,7 +410,7 @@
           </div>
 
           <p class="trial-desc">
-            17項目スコア・安定度(分散)・展開確率・内枠(1〜4枠)×トップ騎手補正を乱数モデルに投入し着順を模擬演算します。
+            17項目スコア・安定度(過去実績水準・脚質・展開ペース・馬場バイアス適合度)・内枠(1〜4枠)補正を投入し着順を模擬演算します。
           </p>
 
           <div class="filter-label" style="margin-top:8px;">試行回数を選択（2,500 / 5,000 / 10,000）</div>
@@ -411,43 +437,43 @@
           <span class="style-tag" id="aStyle">差し</span>
         </div>
         <div class="axis-stats">
-          <div><div class="stat-k">連対率</div><div class="stat-v" id="aP2">87.3%</div></div>
-          <div><div class="stat-k">複勝率</div><div class="stat-v" id="aP3">95.9%</div></div>
-          <div><div class="stat-k">安定度</div><div class="stat-v" id="aStab">84%</div></div>
+          <div><div class="stat-k">連対率</div><div class="stat-v" id="aP2">-</div></div>
+          <div><div class="stat-k">複勝率</div><div class="stat-v" id="aP3">-</div></div>
+          <div><div class="stat-k">安定度</div><div class="stat-v" id="aStab">-</div></div>
         </div>
       </div>
 
       <div class="axis-card b">
         <div class="axis-top">
           <span class="axis-pill">軸B：期待値軸（複勝・単勝EV最上位）</span>
-          <span class="axis-odds-lbl" id="bOdds">想定 12.5倍</span>
+          <span class="axis-odds-lbl" id="bOdds">-</span>
         </div>
         <div class="axis-main">
-          <span class="num-sq" id="bNum">7</span>
-          <span class="axis-name" id="bName">ルークウォーム</span>
-          <span class="style-tag" id="bStyle">先行</span>
+          <span class="num-sq" id="bNum">-</span>
+          <span class="axis-name" id="bName">-</span>
+          <span class="style-tag" id="bStyle">-</span>
         </div>
         <div class="axis-stats">
-          <div><div class="stat-k">単勝期待値</div><div class="stat-v" id="bWev">0.97</div></div>
-          <div><div class="stat-k">複勝期待値</div><div class="stat-v" id="bPev">2.25</div></div>
-          <div><div class="stat-k">17項目点</div><div class="stat-v" id="bScore">85.0点</div></div>
+          <div><div class="stat-k">単勝期待値</div><div class="stat-v" id="bWev">-</div></div>
+          <div><div class="stat-k">複勝期待値</div><div class="stat-v" id="bPev">-</div></div>
+          <div><div class="stat-k">17項目点</div><div class="stat-v" id="bScore">-</div></div>
         </div>
       </div>
 
       <div class="axis-card c">
         <div class="axis-top">
           <span class="axis-pill">軸C：穴軸（10倍以上・激走期待値）</span>
-          <span class="axis-odds-lbl" id="cOdds">想定 12.5倍</span>
+          <span class="axis-odds-lbl" id="cOdds">-</span>
         </div>
         <div class="axis-main">
-          <span class="num-sq" id="cNum">7</span>
-          <span class="axis-name" id="cName">ルークウォーム</span>
-          <span class="style-tag" id="cStyle">先行</span>
+          <span class="num-sq" id="cNum">-</span>
+          <span class="axis-name" id="cName">-</span>
+          <span class="style-tag" id="cStyle">-</span>
         </div>
         <div class="axis-stats">
-          <div><div class="stat-k">複勝期待値</div><div class="stat-v" id="cPev">2.25</div></div>
-          <div><div class="stat-k">3着内率</div><div class="stat-v" id="cP3">56.3%</div></div>
-          <div><div class="stat-k">1着率</div><div class="stat-v" id="cWin">7.7%</div></div>
+          <div><div class="stat-k">複勝期待値</div><div class="stat-v" id="cPev">-</div></div>
+          <div><div class="stat-k">3着内率</div><div class="stat-v" id="cP3">-</div></div>
+          <div><div class="stat-k">1着率</div><div class="stat-v" id="cWin">-</div></div>
         </div>
       </div>
     </section>
@@ -458,7 +484,7 @@
         <button class="btn btn-amber" id="genBetBtn">5,000円買い目自動生成（10倍未満トリガミ防止・傾斜配分）</button>
         <button class="btn btn-ghost" id="addHorseBtn">+ 競走馬を手動追加</button>
       </div>
-      <div class="mid-note">※各行の数値・脚質・オッズは直接編集＆「17項目編集」で微調整可／馬名横にA・B・C該当アイコンを表示</div>
+      <div class="mid-note">※馬名・脚質・安定度・オッズは直接編集＆「17項目編集」で微調整可／馬名横にA・B・C該当アイコンを表示</div>
     </div>
 
     <div class="table-box">
@@ -485,7 +511,11 @@
     </div>
 
     <div class="bet-panel" id="betPanel">
-      <div class="bet-title">5,000円 買い目自動生成（10倍未満トリガミ防止・傾斜配分）</div>
+      <div class="bet-header">
+        <div class="bet-title">5,000円 買い目自動生成（全指標・展開ペース・バイアス連動／トリガミ防止傾斜配分）</div>
+        <div class="bet-summary-pills" id="betSummaryPills"></div>
+      </div>
+      <div class="bet-rationale" id="betRationale"></div>
       <div class="bet-grid" id="betGrid"></div>
     </div>
   </div>
@@ -494,7 +524,6 @@
 
   <script>
     const RACES = [
-      // 阪神
       {
         id: "hanshin_jf",
         label: "[G1] 阪神ジュベナイルF（阪神・芝1600m）",
@@ -503,14 +532,24 @@
         comment: "阪神ジュベナイルF（阪神芝右1600m）：外回り・2歳牝馬G1。内〜中枠の立ち回りと末脚持続力が鍵。",
         pace: { h: 28, m: 48, s: 24 },
         horses: [
-          { num: 1, waku: 1, name: "ジーティーマイカ", style: "差し", score17: 89.0, stability: 84, odds: 2.4, preset: { win: 62.0, p2: 87.3, p3: 95.9, wEv: 1.49, pEv: 1.31 } },
-          { num: 2, waku: 1, name: "ラプチュラス", style: "先行", score17: 51.0, stability: 62, odds: 99.2, preset: { win: 0.0, p2: 0.0, p3: 0.0, wEv: 0.00, pEv: 0.00 } },
-          { num: 3, waku: 2, name: "ローズサルーテ", style: "差し", score17: 77.0, stability: 76, odds: 36.5, preset: { win: 0.4, p2: 2.3, p3: 8.0, wEv: 0.15, pEv: 0.82 } },
-          { num: 4, waku: 2, name: "タンタフェリチア", style: "先行", score17: 57.0, stability: 65, odds: 53.9, preset: { win: 0.0, p2: 0.0, p3: 0.1, wEv: 0.00, pEv: 0.02 } },
-          { num: 5, waku: 3, name: "シルバーウィル", style: "逃げ", score17: 76.0, stability: 74, odds: 18.9, preset: { win: 0.8, p2: 4.5, p3: 13.0, wEv: 0.15, pEv: 0.72 } },
-          { num: 6, waku: 3, name: "レイクイーン", style: "先行", score17: 56.0, stability: 64, odds: 49.7, preset: { win: 0.0, p2: 0.1, p3: 0.4, wEv: 0.00, pEv: 0.05 } },
-          { num: 7, waku: 4, name: "ルークウォーム", style: "先行", score17: 85.0, stability: 80, odds: 12.5, preset: { win: 7.7, p2: 28.4, p3: 56.3, wEv: 0.97, pEv: 2.25 } },
-          { num: 8, waku: 4, name: "イモージェン", style: "差し", score17: 70.0, stability: 72, odds: 22.2, preset: { win: 0.5, p2: 3.1, p3: 9.8, wEv: 0.11, pEv: 0.64 } }
+          { num: 1, waku: 1, name: "ジーティーマイカ", style: "差し", score17: 89.0, odds: 2.4 },
+          { num: 2, waku: 1, name: "ラプチュラス", style: "先行", score17: 53.0, odds: 88.0 },
+          { num: 3, waku: 2, name: "ローズサルーテ", style: "差し", score17: 80.5, odds: 13.9 },
+          { num: 4, waku: 2, name: "タンタフェリチア", style: "先行", score17: 52.0, odds: 92.3 },
+          { num: 5, waku: 3, name: "シルバーウィル", style: "逃げ", score17: 78.0, odds: 16.9 },
+          { num: 6, waku: 3, name: "レイクイーン", style: "先行", score17: 62.0, odds: 45.8 },
+          { num: 7, waku: 4, name: "ルークウォーム", style: "先行", score17: 84.0, odds: 7.8 },
+          { num: 8, waku: 4, name: "イモージェン", style: "差し", score17: 56.5, odds: 68.2 },
+          { num: 9, waku: 5, name: "プルヴィナル", style: "差し", score17: 87.0, odds: 3.6 },
+          { num: 10, waku: 5, name: "タプティ", style: "先行", score17: 46.0, odds: 207.4 },
+          { num: 11, waku: 6, name: "サルーミアモール", style: "追込", score17: 50.0, odds: 117.6 },
+          { num: 12, waku: 6, name: "リサナウト", style: "差し", score17: 77.5, odds: 17.5 },
+          { num: 13, waku: 7, name: "フェリチタ", style: "先行", score17: 77.0, odds: 17.6 },
+          { num: 14, waku: 7, name: "コスモハナミズキ", style: "差し", score17: 54.0, odds: 86.0 },
+          { num: 15, waku: 7, name: "ラムラベイ", style: "先行", score17: 63.0, odds: 44.4 },
+          { num: 16, waku: 8, name: "ビップヴィーナス", style: "追込", score17: 61.0, odds: 49.3 },
+          { num: 17, waku: 8, name: "シティオブドリーム", style: "差し", score17: 79.0, odds: 16.1 },
+          { num: 18, waku: 8, name: "ワンダフルワールド", style: "先行", score17: 59.0, odds: 57.0 }
         ]
       },
       { id: "hanshin_asahi", label: "[G1] 朝日杯フューチュリティS（阪神・芝1600m）", badge: "G1 / 阪神1600m", venue: "阪神", surface: "芝・右", distance: 1600, bias: "フラット・中枠好位", comment: "阪神芝右1600m・2歳牡牝G1。坂を越えての持続力と先行〜好位差しが安定。" },
@@ -518,45 +557,36 @@
       { id: "hanshin_oka", label: "[G1] 桜花賞（阪神・芝1600m）", badge: "G1 / 阪神1600m", venue: "阪神", surface: "芝・右", distance: 1600, bias: "内〜中枠・瞬発戦", comment: "阪神芝右1600m・3歳牝馬G1。速い流れからの切れ味とポジション取り。" },
       { id: "hanshin_takarazuka", label: "[G1] 宝塚記念（阪神・芝2200m）", badge: "G1 / 阪神2200m", venue: "阪神", surface: "芝・右", distance: 2200, bias: "タフ・消耗戦", comment: "阪神芝右2200m・グランプリ。スタミナと早め仕掛けへの対応力。" },
 
-      // 中山
       { id: "nakayama_arima", label: "[G1] 有馬記念（中山・芝2500m）", badge: "G1 / 中山2500m", venue: "中山", surface: "芝・右", distance: 2500, bias: "内〜中枠・持続戦", comment: "中山芝右2500m・グランプリ。コーナー6回の器用さとスタミナ。" },
       { id: "nakayama_hopeful", label: "[G1] ホープフルS（中山・芝2000m）", badge: "G1 / 中山2000m", venue: "中山", surface: "芝・右", distance: 2000, bias: "好位〜中団前目", comment: "中山芝右2000m・2歳G1。急坂と小回りに対応できる機動力。" },
       { id: "nakayama_satsuki", label: "[G1] 皐月賞（中山・芝2000m）", badge: "G1 / 中山2000m", venue: "中山", surface: "芝・右", distance: 2000, bias: "ペース流れ・地力", comment: "中山芝右2000m・牡馬クラシック第1弾。持続力と好位差し。" },
       { id: "nakayama_sprinters", label: "[G1] スプリンターズS（中山・芝1200m）", badge: "G1 / 中山1200m", venue: "中山", surface: "芝・右", distance: 1200, bias: "前傾・スピード持続", comment: "中山芝右1200m・秋のスプリントG1。先行力と急坂での粘り。" },
 
-      // 東京
       { id: "tokyo_derby", label: "[G1] 東京優駿・日本ダービー（東京・芝2400m）", badge: "G1 / 東京2400m", venue: "東京", surface: "芝・左", distance: 2400, bias: "瞬発力・中団差し", comment: "東京芝左2400m・3歳最高峰。長い直線での末脚と完成度。" },
       { id: "tokyo_jc", label: "[G1] ジャパンC（東京・芝2400m）", badge: "G1 / 東京2400m", venue: "東京", surface: "芝・左", distance: 2400, bias: "高速〜平均・瞬発戦", comment: "東京芝左2400m・国際G1。総合力とトップスピードの持続。" },
       { id: "tokyo_tenno_a", label: "[G1] 天皇賞（秋）（東京・芝2000m）", badge: "G1 / 東京2000m", venue: "東京", surface: "芝・左", distance: 2000, bias: "切れ味・好位差し", comment: "東京芝左2000m・王道G1。瞬発力と安定した先行〜中団力。" },
       { id: "tokyo_february", label: "[G1] フェブラリーS（東京・ダート1600m）", badge: "G1 / 東京1600m", venue: "東京", surface: "ダート・左", distance: 1600, bias: "パワー＆スピード", comment: "東京ダート左1600m・春のマイルダートG1。芝スタートからの行き脚。" },
 
-      // 京都
       { id: "kyoto_kikuka", label: "[G1] 菊花賞（京都・芝3000m）", badge: "G1 / 京都3000m", venue: "京都", surface: "芝・右", distance: 3000, bias: "スタミナ・淀の下り", comment: "京都芝右3000m・クラシック最終戦。長距離適性と下り坂の加速。" },
       { id: "kyoto_tenno_s", label: "[G1] 天皇賞（春）（京都・芝3200m）", badge: "G1 / 京都3200m", venue: "京都", surface: "芝・右", distance: 3200, bias: "長距離スタミナ", comment: "京都芝右3200m・伝統の長距離G1。折り合いとスタミナ温存。" },
       { id: "kyoto_mcs", label: "[G1] マイルCS（京都・芝1600m）", badge: "G1 / 京都1600m", venue: "京都", surface: "芝・右", distance: 1600, bias: "外回り・瞬発力", comment: "京都芝右1600m・秋のマイルG1。外回りの広い直線での伸び脚。" },
       { id: "kyoto_qei", label: "[G1] エリザベス女王杯（京都・芝2200m）", badge: "G1 / 京都2200m", venue: "京都", surface: "芝・右", distance: 2200, bias: "内〜中枠・持続戦", comment: "京都芝右2200m・牝馬G1。立ち回りの巧さと中距離スタミナ。" },
 
-      // 中京
       { id: "chukyo_takamatsunomiya", label: "[G1] 高松宮記念（中京・芝1200m）", badge: "G1 / 中京1200m", venue: "中京", surface: "芝・左", distance: 1200, bias: "急坂・パワー短距離", comment: "中京芝左1200m・春のスプリントG1。急坂をこなすパワーと末脚。" },
       { id: "chukyo_champions", label: "[G1] チャンピオンズC（中京・ダート1800m）", badge: "G1 / 中京1800m", venue: "中京", surface: "ダート・左", distance: 1800, bias: "タフ・先行〜好位", comment: "中京ダート左1800m・ダート王決定戦。先行力と急坂での粘り。" },
 
-      // 札幌
       { id: "sapporo_kinen", label: "[G2] 札幌記念（札幌・芝2000m）", badge: "G2 / 札幌2000m", venue: "札幌", surface: "芝・右", distance: 2000, bias: "洋芝・好位立ち回り", comment: "札幌芝右2000m・夏のスーパーG2。洋芝適性と先行〜中団力。" },
       { id: "sapporo_keeneland", label: "[G3] キーンランドC（札幌・芝1200m）", badge: "G3 / 札幌1200m", venue: "札幌", surface: "芝・右", distance: 1200, bias: "洋芝短距離・先行力", comment: "札幌芝右1200m・サマースプリントシリーズ。洋芝適性とスピード。" },
 
-      // 函館
       { id: "hakodate_kinen", label: "[G3] 函館記念（函館・芝2000m）", badge: "G3 / 函館2000m", venue: "函館", surface: "芝・右", distance: 2000, bias: "洋芝・ハンデ戦", comment: "函館芝右2000m・夏の名物ハンデ重賞。洋芝適性と斤量バランス。" },
       { id: "hakodate_sprint", label: "[G3] 函館スプリントS（函館・芝1200m）", badge: "G3 / 函館1200m", venue: "函館", surface: "芝・右", distance: 1200, bias: "小回り・先行有利", comment: "函館芝右1200m・開幕期の短距離重賞。好位先行と器用さ。" },
 
-      // 福島
       { id: "fukushima_tanabata", label: "[G3] 七夕賞（福島・芝2000m）", badge: "G3 / 福島2000m", venue: "福島", surface: "芝・右", distance: 2000, bias: "小回り・ハンデ波乱", comment: "福島芝右2000m・夏の名物ハンデ重賞。小回り機動力とペース読み。" },
       { id: "fukushima_kinen", label: "[G3] 福島記念（福島・芝2000m）", badge: "G3 / 福島2000m", venue: "福島", surface: "芝・右", distance: 2000, bias: "内〜中枠・持続力", comment: "福島芝右2000m・秋のハンデ重賞。小回り適性と先行〜好位差し。" },
 
-      // 新潟
       { id: "niigata_kinen", label: "[G3] 新潟記念（新潟・芝2000m）", badge: "G3 / 新潟2000m", venue: "新潟", surface: "芝・左", distance: 2000, bias: "外回り・末脚勝負", comment: "新潟芝左2000m・長い直線での末脚とハンデ適性が問われる一戦。" },
       { id: "niigata_ivis", label: "[G3] アイビスサマーダッシュ（新潟・芝1000m）", badge: "G3 / 新潟1000m", venue: "新潟", surface: "芝・左", distance: 1000, bias: "直線1000m・外ラチ", comment: "新潟芝直線1000m・唯一の直線重賞。外枠・ラチ沿いのスピード勝負。" },
 
-      // 小倉
       { id: "kokura_kinen", label: "[G3] 小倉記念（小倉・芝2000m）", badge: "G3 / 小倉2000m", venue: "小倉", surface: "芝・右", distance: 2000, bias: "小回り・先行〜中団", comment: "小倉芝右2000m・夏の小回り中距離重賞。好位立ち回りと持続力。" },
       { id: "kokura_kitakyushu", label: "[G3] 北九州記念（小倉・芝1200m）", badge: "G3 / 小倉1200m", venue: "小倉", surface: "芝・右", distance: 1200, bias: "ハイペース・短距離", comment: "小倉芝右1200m・夏の短距離ハンデ重賞。前傾ラップへの対応力。" }
     ];
@@ -564,13 +594,16 @@
     const SAMPLE_NAMES = [
       "アドマイヤベル", "スマートラプター", "レガレイラ", "シンエンペラー",
       "ダノンデサイル", "コスモキュランダ", "アーバンシック", "エコロヴァルツ",
-      "ステレンボッシュ", "チェルヴィニア", "ブレイディヴェーグ", "ソウルラッシュ"
+      "ステレンボッシュ", "チェルヴィニア", "ブレイディヴェーグ", "ソウルラッシュ",
+      "ジャンタルマンタル", "アスコリピチェーノ", "ボンドガール", "シックスペンス",
+      "ベラジオオペラ", "ローシャムパーク"
     ];
     const STYLES = ["逃げ", "先行", "差し", "追込"];
 
     let currentRace = RACES[0];
     let horses = [];
     let trials = 5000;
+    let paceState = { h: 28, m: 48, s: 24 };
     let sortCol = "num";
     let sortAsc = true;
     let axes = { a: null, b: null, c: null };
@@ -591,19 +624,75 @@
         .replace(/"/g, "&quot;");
     }
 
-    function buildHorsesForRace(race) {
-      if (race.horses && race.horses.length) {
-        return race.horses.map(h => ({
-          ...h,
-          winRate: h.preset ? h.preset.win : 0,
-          place2Rate: h.preset ? h.preset.p2 : 0,
-          place3Rate: h.preset ? h.preset.p3 : 0,
-          winEv: h.preset ? h.preset.wEv : 0,
-          placeEv: h.preset ? h.preset.pEv : 0
-        }));
+    /**
+     * 強化版・安定度計算ロジック
+     * 過去実績水準（17項目スコア＆想定オッズ由来の連対・複勝傾向）、脚質、
+     * 展開ペース（H/M/S）との適合度、枠順・コース/馬場バイアスとの向き不向きを統合
+     */
+    function calcHorseStability(h, race = currentRace, pace = paceState) {
+      const score = Number(h.score17) || 70;
+      const odds = Math.max(1.1, Number(h.odds) || 15.0);
+      const waku = Number(h.waku) || 4;
+      const style = h.style || "差し";
+      const biasText = (race && race.bias) ? String(race.bias) : "";
+      const surfaceText = (race && race.surface) ? String(race.surface) : "";
+      const fieldSize = Math.max(8, horses.length || 18);
+
+      // 1. 17項目スコア & オッズ水準（過去の連対・複勝実績水準の代理指標）
+      const scoreFactor = (score - 70) * 0.58;
+      const impliedPlaceProb = Math.min(0.95, 1 / Math.pow(odds, 0.44));
+      const oddsFactor = (impliedPlaceProb - 0.34) * 26;
+
+      // 2. 脚質ベースの立ち回り安定性
+      const styleBaseMap = { "先行": 3.5, "差し": 2.0, "逃げ": -1.5, "追込": -4.5 };
+      const styleFactor = styleBaseMap[style] ?? 0;
+
+      // 3. 展開ペース（H / M / S）との適合度
+      let paceFactor = 0;
+      const hProb = (pace?.h ?? 28) / 100;
+      const sProb = (pace?.s ?? 24) / 100;
+      if (style === "逃げ" || style === "先行") {
+        paceFactor += (sProb - hProb) * 14;
+      } else {
+        paceFactor += (hProb - sProb) * 12;
       }
 
-      // Seeded deterministic mock field per race so each race has consistent realistic runners
+      // 4. 馬場・コースバイアス＆枠順との向き不向き
+      let biasFactor = 0;
+      if (biasText.includes("内有利") || biasText.includes("1〜4枠")) {
+        if (waku <= 4) biasFactor += 3.0;
+        else if (waku >= 7 && fieldSize >= 14) biasFactor -= 3.5;
+        if (style === "先行" || style === "差し") biasFactor += 1.5;
+      }
+      if (biasText.includes("外回り") || biasText.includes("末脚") || biasText.includes("瞬発")) {
+        if (style === "差し" || style === "追込") biasFactor += 2.8;
+        if (style === "逃げ") biasFactor -= 2.0;
+      }
+      if (biasText.includes("消耗戦") || biasText.includes("タフ") || surfaceText.includes("ダート")) {
+        biasFactor += (score >= 76 ? 2.5 : -2.5);
+      }
+
+      // 5. スコアとオッズの乖離（過小評価・過大評価の補正）
+      const expectedScoreFromOdds = 92 - Math.log(odds) * 8.2;
+      const valueGap = Math.max(-4, Math.min(4, (score - expectedScoreFromOdds) * 0.25));
+
+      const raw = 71 + scoreFactor + oddsFactor + styleFactor + paceFactor + biasFactor + valueGap;
+      return Math.min(93, Math.max(48, Math.round(raw)));
+    }
+
+    function buildHorsesForRace(race) {
+      if (race.horses && race.horses.length) {
+        return race.horses.map(h => {
+          const item = {
+            ...h,
+            stability: h.stability ?? 75,
+            winRate: 0, place2Rate: 0, place3Rate: 0, winEv: 0, placeEv: 0
+          };
+          item.stability = calcHorseStability(item, race, race.pace || paceState);
+          return item;
+        });
+      }
+
       let seed = 0;
       for (let i = 0; i < race.id.length; i++) seed += race.id.charCodeAt(i) * (i + 3);
       const rand = () => {
@@ -611,24 +700,25 @@
         return seed / 233280;
       };
 
-      const oddsBase = [2.8, 4.6, 7.2, 11.4, 15.8, 23.5, 38.0, 64.5];
+      const oddsBase = [2.6, 4.1, 6.8, 9.5, 13.4, 16.8, 21.0, 27.5, 34.0, 42.5, 51.0, 64.0, 78.0, 95.0, 118.0, 145.0];
       return oddsBase.map((baseOd, idx) => {
         const num = idx + 1;
         const waku = Math.min(8, Math.ceil(num / 2));
-        const nameIdx = (idx * 2 + Math.floor(rand() * 5)) % SAMPLE_NAMES.length;
+        const nameIdx = (idx + Math.floor(rand() * 4)) % SAMPLE_NAMES.length;
         const style = STYLES[(idx + Math.floor(rand() * 4)) % STYLES.length];
-        const score17 = +(88 - idx * 3.8 + (rand() - 0.5) * 6).toFixed(1);
-        const stability = Math.min(92, Math.max(58, Math.round(85 - idx * 2.8 + (rand() - 0.5) * 8)));
-        const odds = +(baseOd * (0.9 + rand() * 0.25)).toFixed(1);
-        return {
+        const score17 = +(89 - idx * 2.4 + (rand() - 0.5) * 5).toFixed(1);
+        const odds = +(baseOd * (0.92 + rand() * 0.2)).toFixed(1);
+        const item = {
           num, waku,
-          name: `${SAMPLE_NAMES[nameIdx]}${num}`,
+          name: `${SAMPLE_NAMES[nameIdx]}`,
           style,
           score17,
-          stability,
+          stability: 75,
           odds,
           winRate: 0, place2Rate: 0, place3Rate: 0, winEv: 0, placeEv: 0
         };
+        item.stability = calcHorseStability(item, race, race.pace || paceState);
+        return item;
       });
     }
 
@@ -659,15 +749,14 @@
       headerSel.value = targetId;
 
       if (targetId !== currentRace.id) {
-        loadRace(targetId, true);
+        loadRace(targetId);
       }
     }
 
-    function loadRace(raceId, keepPreset = true) {
+    function loadRace(raceId) {
       const found = RACES.find(r => r.id === raceId) || RACES[0];
       currentRace = found;
 
-      // Sync venue filter if race is from another venue
       const venueSel = document.getElementById("venueFilter");
       if (venueSel.value !== "ALL" && venueSel.value !== found.venue) {
         venueSel.value = "ALL";
@@ -685,14 +774,10 @@
 
       horses = buildHorsesForRace(found);
       updatePaceDisplay(found.pace || null);
-
-      if (keepPreset && found.horses && found.horses.some(h => h.preset)) {
-        computeAxes();
-        renderAxes();
-        renderTable();
-      } else {
-        runMonteCarlo(false);
-      }
+      horses.forEach(h => {
+        if (!h.manualStability) h.stability = calcHorseStability(h, currentRace, paceState);
+      });
+      runMonteCarlo(false);
     }
 
     function updatePaceDisplay(paceObj = null) {
@@ -713,11 +798,13 @@
         sPct = paceObj.s;
       } else {
         const total = Math.max(1, horses.length);
-        const frontRatio = (counts["逃げ"] * 1.4 + counts["先行"] * 0.8) / total;
-        hPct = Math.min(60, Math.max(12, Math.round(frontRatio * 55)));
-        sPct = Math.min(50, Math.max(12, Math.round((1 - Math.min(1, frontRatio)) * 45)));
+        const frontRatio = (counts["逃げ"] * 1.5 + counts["先行"] * 0.85) / total;
+        hPct = Math.min(62, Math.max(12, Math.round(frontRatio * 56)));
+        sPct = Math.min(52, Math.max(12, Math.round((1 - Math.min(1, frontRatio)) * 46)));
         mPct = Math.max(10, 100 - hPct - sPct);
       }
+
+      paceState = { h: hPct, m: mPct, s: sPct };
 
       document.getElementById("paceHVal").textContent = `${hPct}%`;
       document.getElementById("paceMVal").textContent = `${mPct}%`;
@@ -731,12 +818,28 @@
       const t0 = performance.now();
       if (!horses.length) return;
 
+      const biasText = currentRace.bias || "";
+      const hProb = paceState.h / 100;
+      const sProb = paceState.s / 100;
+
       const weights = horses.map(h => {
         const odds = Math.max(1.1, Number(h.odds) || 10.0);
-        const scoreTerm = Math.exp(((Number(h.score17) || 65) - 72) / 12);
-        const stabTerm = 0.85 + ((Number(h.stability) || 70) / 100) * 0.35;
+        const scoreTerm = Math.exp(((Number(h.score17) || 65) - 72) / 11.5);
+        const stabTerm = 0.82 + ((Number(h.stability) || 70) / 100) * 0.38;
         const oddsTerm = Math.pow(1 / odds, 0.72);
-        return Math.max(0.015, (oddsTerm * 0.55 + scoreTerm * 0.45) * stabTerm);
+
+        // 展開・枠順バイアス微補正
+        let ctxMult = 1.0;
+        if ((biasText.includes("内有利") || biasText.includes("1〜4枠")) && Number(h.waku) <= 4) {
+          ctxMult += 0.06;
+        }
+        if (h.style === "逃げ" || h.style === "先行") {
+          ctxMult += (sProb - hProb) * 0.16;
+        } else {
+          ctxMult += (hProb - sProb) * 0.14;
+        }
+
+        return Math.max(0.012, (oddsTerm * 0.54 + scoreTerm * 0.46) * stabTerm * ctxMult);
       });
 
       const winC = new Array(horses.length).fill(0);
@@ -744,10 +847,13 @@
       const p3C = new Array(horses.length).fill(0);
 
       for (let i = 0; i < trials; i++) {
-        const pool = horses.map((_, idx) => ({
-          idx,
-          w: weights[idx] * (0.75 + Math.random() * 0.5)
-        }));
+        const pool = horses.map((h, idx) => {
+          // 安定度が高い馬ほど乱数の振れ幅が小さく、低い馬ほど大きくブレる
+          const stabRatio = Math.min(0.95, Math.max(0.45, (Number(h.stability) || 70) / 100));
+          const spread = (1 - stabRatio) * 0.95;
+          const jitter = 1 + (Math.random() - 0.5) * 2 * spread;
+          return { idx, w: Math.max(0.001, weights[idx] * jitter) };
+        });
 
         const top3 = [];
         for (let pos = 0; pos < Math.min(3, pool.length); pos++) {
@@ -798,9 +904,9 @@
       }
 
       const axisA = [...horses].sort((x, y) => {
-        if (y.place3Rate !== x.place3Rate) return y.place3Rate - x.place3Rate;
-        if (y.place2Rate !== x.place2Rate) return y.place2Rate - x.place2Rate;
-        return y.stability - x.stability;
+        const scoreX = x.place3Rate * 0.65 + x.place2Rate * 0.35 + x.stability * 0.25;
+        const scoreY = y.place3Rate * 0.65 + y.place2Rate * 0.35 + y.stability * 0.25;
+        return scoreY - scoreX;
       })[0];
 
       const axisB = [...horses].sort((x, y) => {
@@ -902,7 +1008,9 @@
             </select>
           </td>
           <td class="bold">${Number(h.score17).toFixed(1)}</td>
-          <td>${h.stability}%</td>
+          <td>
+            <input type="number" step="1" min="1" max="100" class="stab-input" data-num="${h.num}" data-field="stability" value="${Number(h.stability)}" />%
+          </td>
           <td>
             <input type="number" step="0.1" min="1.0" class="odds-input" data-num="${h.num}" data-field="odds" value="${Number(h.odds).toFixed(1)}" />
           </td>
@@ -935,11 +1043,19 @@
           } else if (field === "style") {
             target.style = e.target.value;
             updatePaceDisplay();
-            renderAxes();
-            renderTable();
+            horses.forEach(x => {
+              if (!x.manualStability) x.stability = calcHorseStability(x, currentRace, paceState);
+            });
+            runMonteCarlo(false);
+          } else if (field === "stability") {
+            target.stability = Math.min(100, Math.max(1, Math.round(Number(e.target.value) || 75)));
+            target.manualStability = true;
+            runMonteCarlo(false);
           } else if (field === "odds") {
             target.odds = +Math.max(1.0, Number(e.target.value) || 1.0).toFixed(1);
-            delete target.preset;
+            if (!target.manualStability) {
+              target.stability = calcHorseStability(target, currentRace, paceState);
+            }
             runMonteCarlo(false);
           }
         });
@@ -955,7 +1071,9 @@
           const parsed = parseFloat(nextScore);
           if (!Number.isNaN(parsed)) {
             h.score17 = +Math.max(0, Math.min(100, parsed)).toFixed(1);
-            delete h.preset;
+            if (!h.manualStability) {
+              h.stability = calcHorseStability(h, currentRace, paceState);
+            }
             runMonteCarlo(false);
             notify(`${h.name} の17項目スコアを ${h.score17} に更新しました`);
           }
@@ -975,34 +1093,212 @@
       });
     }
 
+    /**
+     * 全情報連動の5,000円買い目自動計算
+     * 軸A/B/C・複勝率/連対率/1着率・単勝EV/複勝EV・17項目スコア・展開ペース・コースバイアスを統合し、
+     * 10倍未満トリガミ防止＆総投資5,000円（100円単位）に傾斜配分
+     */
     function generate5000Bet() {
-      const a = horses.find(h => h.num === axes.a);
-      const b = horses.find(h => h.num === axes.b);
-      const c = horses.find(h => h.num === axes.c);
-      const panel = document.getElementById("betPanel");
-      const grid = document.getElementById("betGrid");
+      if (horses.length < 3) {
+        notify("3頭以上の出走馬が必要です");
+        return;
+      }
 
-      const items = [
-        a ? { title: `[軸A] ${a.num}番 ${a.name}`, amt: 2000, desc: `複勝率 ${a.place3Rate.toFixed(1)}% / 安定度 ${a.stability}%` } : null,
-        b ? { title: `[軸B] ${b.num}番 ${b.name}`, amt: 1800, desc: `単勝EV ${b.winEv.toFixed(2)} / 複勝EV ${b.placeEv.toFixed(2)}` } : null,
-        c ? { title: `[軸C] ${c.num}番 ${c.name}`, amt: 1200, desc: `想定 ${Number(c.odds).toFixed(1)}倍 / 複勝EV ${c.placeEv.toFixed(2)}` } : null
-      ].filter(Boolean);
+      const a = horses.find(h => h.num === axes.a) || horses[0];
+      const b = horses.find(h => h.num === axes.b) || horses[1];
+      const c = horses.find(h => h.num === axes.c) || horses[2];
 
-      grid.innerHTML = items.map(it => `
-        <div class="bet-card">
-          <div style="font-weight:900; margin-bottom:4px;">${esc(it.title)} — <span style="color:#34d399;">${it.amt.toLocaleString()}円</span></div>
-          <div style="font-size:11px; color:#94a3b8;">${esc(it.desc)}</div>
-        </div>
-      `).join("");
+      const hProb = paceState.h / 100;
+      const sProb = paceState.s / 100;
+      const biasText = currentRace.bias || "";
 
-      panel.classList.add("show");
-      notify("5,000円 買い目を生成しました");
+      // 各馬の総合買い目適性インデックスを全指標から算出
+      const ranked = horses.map(h => {
+        let paceBonus = 1.0;
+        if (h.style === "差し" || h.style === "追込") paceBonus += (hProb - sProb) * 0.25;
+        if (h.style === "逃げ" || h.style === "先行") paceBonus += (sProb - hProb) * 0.25;
+
+        let biasBonus = 1.0;
+        if ((biasText.includes("内有利") || biasText.includes("1〜4枠")) && Number(h.waku) <= 4) {
+          biasBonus += 0.08;
+        }
+
+        const axisBonus =
+          (h.num === a.num ? 1.18 : 1.0) *
+          (h.num === b.num ? 1.16 : 1.0) *
+          (h.num === c.num ? 1.12 : 1.0);
+
+        const compositeIndex =
+          ((h.place3Rate / 100) * 34 +
+           (h.place2Rate / 100) * 22 +
+           (h.winRate / 100) * 16 +
+           Math.min(2.5, h.placeEv) * 14 +
+           Math.min(2.5, h.winEv) * 10 +
+           (h.stability / 100) * 12) * paceBonus * biasBonus * axisBonus;
+
+        return { ...h, compositeIndex };
+      }).sort((x, y) => y.compositeIndex - x.compositeIndex);
+
+      const coreNums = new Set([a.num, b.num, c.num]);
+      const subTargets = ranked.filter(h => !coreNums.has(h.num)).slice(0, 3);
+      const candidates = [];
+
+      const addPairBet = (type, h1, h2, oddsMult, reason) => {
+        if (!h1 || !h2 || h1.num === h2.num) return;
+        const pairKey = `${type}-${[h1.num, h2.num].sort((x, y) => x - y).join("-")}`;
+        if (candidates.some(x => x.key === pairKey)) return;
+
+        // 2頭のオッズから現実的な合成推定オッズを算出
+        const estOdds = +Math.max(2.2, Math.sqrt(h1.odds * h2.odds) * oddsMult).toFixed(1);
+        // 10倍未満トリガミ防止チェック（想定オッズ10倍未満は除外し、妙味ある組み合わせを優先）
+        if (estOdds < 10.0) return;
+
+        const hitProb = ((h1.place3Rate / 100) * (h2.place3Rate / 100)) * (type === "馬連" ? 0.52 : 0.85);
+        const evScore = hitProb * estOdds;
+        const weight = Math.max(0.1, (h1.compositeIndex + h2.compositeIndex) * (0.65 + evScore * 0.45));
+
+        candidates.push({
+          key: pairKey,
+          type,
+          label: `${h1.num}番 ${h1.name} － ${h2.num}番 ${h2.name}`,
+          estOdds,
+          hitPct: +(hitProb * 100).toFixed(1),
+          ev: +evScore.toFixed(2),
+          weight,
+          reason
+        });
+      };
+
+      // 軸A-B, A-C, B-C の馬連・ワイド候補
+      addPairBet("馬連", a, b, 1.45, "軸A(安定)×軸B(期待値)の本線連対狙い");
+      addPairBet("馬連", a, c, 1.55, "軸A(安定)×軸C(穴軸)の中穴高配当狙い");
+      addPairBet("ワイド", a, c, 0.62, "軸A(安定)×軸C(穴軸)の3着内カバー");
+      addPairBet("ワイド", b, c, 0.68, "軸B(期待値)×軸C(穴軸)のダブル妙味狙い");
+
+      // 上位相手候補との組み合わせ
+      subTargets.forEach((sub, idx) => {
+        addPairBet(idx === 0 ? "馬連" : "ワイド", a, sub, idx === 0 ? 1.45 : 0.62, `軸A×展開・総合指数上位(${sub.name})`);
+      });
+
+      // 三連複（軸A - 軸B - 軸C / 上位相手）
+      const trioThirds = [c, ...subTargets].filter((h, i, arr) =>
+        h && h.num !== a.num && h.num !== b.num && arr.findIndex(z => z.num === h.num) === i
+      ).slice(0, 2);
+
+      trioThirds.forEach(t3 => {
+        const trioNums = [a.num, b.num, t3.num].sort((x, y) => x - y);
+        const key = `三連複-${trioNums.join("-")}`;
+        if (candidates.some(x => x.key === key)) return;
+        const estOdds = +Math.max(12.0, Math.cbrt(a.odds * b.odds * t3.odds) * 2.45).toFixed(1);
+        const hitProb = (a.place3Rate / 100) * (b.place3Rate / 100) * (t3.place3Rate / 100) * 1.35;
+        const evScore = hitProb * estOdds;
+        const weight = Math.max(0.1, (a.compositeIndex + b.compositeIndex + t3.compositeIndex) * 0.55 * (0.7 + evScore * 0.4));
+
+        candidates.push({
+          key,
+          type: "三連複",
+          label: `${a.num}番 ${a.name} － ${b.num}番 ${b.name} － ${t3.num}番 ${t3.name}`,
+          estOdds,
+          hitPct: +(hitProb * 100).toFixed(1),
+          ev: +evScore.toFixed(2),
+          weight,
+          reason: `軸A・B本線に3列目(${t3.name})を絡めた高期待値フォーメーション`
+        });
+      });
+
+      // もし10倍未満除外で候補が少なくなった場合は、単勝/複勝の期待値上位馬を補完
+      if (candidates.length < 3) {
+        [b, c, ...subTargets].forEach(h => {
+          if (!h || candidates.length >= 4) return;
+          if (h.odds >= 10.0) {
+            const key = `単勝-${h.num}`;
+            if (!candidates.some(x => x.key === key)) {
+              candidates.push({
+                key,
+                type: "単勝",
+                label: `${h.num}番 ${h.name}`,
+                estOdds: Number(h.odds),
+                hitPct: h.winRate,
+                ev: h.winEv,
+                weight: h.compositeIndex * 0.9,
+                reason: `単勝オッズ10倍以上・期待値(${h.winEv.toFixed(2)})狙い`
+              });
+            }
+          }
+        });
+      }
+
+      const selected = candidates.sort((x, y) => y.weight - x.weight).slice(0, 5);
+      const totalBudget = 5000;
+      const totalWeight = selected.reduce((acc, it) => acc + it.weight, 0) || 1;
+
+      // 100円単位で傾斜配分し、合計をぴったり5,000円にする
+      let allocated = selected.map(it => {
+        const rawAmt = (it.weight / totalWeight) * totalBudget;
+        const amt = Math.max(100, Math.floor(rawAmt / 100) * 100);
+        return { ...it, amt };
+      });
+
+      let currentSum = allocated.reduce((acc, it) => acc + it.amt, 0);
+      while (currentSum < totalBudget) {
+        // 最も期待値・重みが高い買い目から100円ずつ上乗せ（ただし想定払戻バランスも維持）
+        allocated.sort((x, y) => (y.weight / y.amt) - (x.weight / x.amt));
+        allocated[0].amt += 100;
+        currentSum += 100;
+      }
+      while (currentSum > totalBudget) {
+        allocated.sort((x, y) => y.amt - x.amt);
+        if (allocated[0].amt > 100) {
+          allocated[0].amt -= 100;
+          currentSum -= 100;
+        } else {
+          break;
+        }
+      }
+
+      // 金額降順で表示
+      allocated.sort((x, y) => y.amt - x.amt);
+
+      const minReturn = Math.min(...allocated.map(x => Math.round(x.amt * x.estOdds)));
+      const maxReturn = Math.max(...allocated.map(x => Math.round(x.amt * x.estOdds)));
+      const dominantPace = paceState.h >= paceState.m && paceState.h >= paceState.s
+        ? `ハイペース優勢(${paceState.h}%)`
+        : paceState.s >= paceState.m
+        ? `スロー優勢(${paceState.s}%)`
+        : `ミドルペース優勢(${paceState.m}%)`;
+
+      document.getElementById("betSummaryPills").innerHTML = `
+        <span class="bet-pill">総投資：5,000円（${allocated.length}点）</span>
+        <span class="bet-pill" style="color:#34d399;">想定払戻レンジ：${minReturn.toLocaleString()}円 〜 ${maxReturn.toLocaleString()}円</span>
+        <span class="bet-pill" style="color:#7dd3fc;">展開判定：${dominantPace}</span>
+      `;
+
+      document.getElementById("betRationale").textContent =
+        `【算出根拠】コース特性「${currentRace.bias}」・${dominantPace}・各馬の17項目スコア/安定度/1着〜複勝率/EVを統合し、想定オッズ10倍未満のトリガミ目を除外した上で期待値傾斜配分を実行しました。`;
+
+      document.getElementById("betGrid").innerHTML = allocated.map(it => {
+        const expPay = Math.round(it.amt * it.estOdds);
+        return `
+          <div class="bet-card">
+            <div class="bet-card-top">
+              <span class="bet-type-tag">${esc(it.type)}</span>
+              <span class="bet-amt">${it.amt.toLocaleString()}円 <span style="font-size:11px; color:#94a3b8;">(想定払戻 ${expPay.toLocaleString()}円)</span></span>
+            </div>
+            <div class="bet-horses">${esc(it.label)}</div>
+            <div class="bet-meta">想定オッズ ${it.estOdds.toFixed(1)}倍 / 的中目安 ${it.hitPct}% / 期待値指数 ${it.ev.toFixed(2)}</div>
+            <div class="bet-meta" style="color:#cbd5e1;">${esc(it.reason)}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("betPanel").classList.add("show");
+      notify("全情報連動の5,000円買い目を自動生成しました");
     }
 
     function exportCsv() {
-      const head = "馬番,馬名,枠番,脚質,想定オッズ,17項目スコア(100点満点),1着率(%),複勝率(%),単勝EV,複勝EV";
+      const head = "馬番,馬名,枠番,脚質,想定オッズ,17項目スコア(100点満点),安定度(%),1着率(%),複勝率(%),単勝EV,複勝EV";
       const lines = horses.map(h =>
-        `${h.num},"${String(h.name).replace(/"/g, '""')}",${h.waku},${h.style},${h.odds},${h.score17.toFixed(1)},${h.winRate.toFixed(1)},${h.place3Rate.toFixed(1)},${h.winEv.toFixed(2)},${h.placeEv.toFixed(2)}`
+        `${h.num},"${String(h.name).replace(/"/g, '""')}",${h.waku},${h.style},${h.odds},${h.score17.toFixed(1)},${h.stability},${h.winRate.toFixed(1)},${h.place3Rate.toFixed(1)},${h.winEv.toFixed(2)},${h.placeEv.toFixed(2)}`
       );
       const blob = new Blob(["\uFEFF" + [head, ...lines].join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -1016,14 +1312,14 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       populateSelectors();
-      loadRace("hanshin_jf", true);
+      loadRace("hanshin_jf");
 
       ["venueFilter", "surfaceFilter", "distFilter"].forEach(id => {
         document.getElementById(id).addEventListener("change", populateSelectors);
       });
 
-      document.getElementById("presetSelect").addEventListener("change", e => loadRace(e.target.value, true));
-      document.getElementById("headerRaceSelect").addEventListener("change", e => loadRace(e.target.value, true));
+      document.getElementById("presetSelect").addEventListener("change", e => loadRace(e.target.value));
+      document.getElementById("headerRaceSelect").addEventListener("change", e => loadRace(e.target.value));
 
       document.querySelectorAll(".trial-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1037,7 +1333,11 @@
       document.getElementById("runSimMainBtn").addEventListener("click", () => runMonteCarlo(true));
       document.getElementById("recalcPaceBtn").addEventListener("click", () => {
         updatePaceDisplay(null);
-        notify("脚質構成から展開ペース確率を再計算しました");
+        horses.forEach(h => {
+          if (!h.manualStability) h.stability = calcHorseStability(h, currentRace, paceState);
+        });
+        runMonteCarlo(false);
+        notify("脚質構成から展開ペース確率と安定度を再計算しました");
       });
 
       document.getElementById("csvImportBtn").addEventListener("click", () => {
@@ -1051,26 +1351,42 @@
         reader.onload = ev => {
           const text = String(ev.target.result || "").replace(/^\uFEFF/, "");
           const rows = text.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
-          if (rows.length < 2) return;
+          if (!rows.length) return;
+
+          // 1行目がヘッダーかデータ行（1列目が数値）かを自動判定し、1番が落ちないように処理
+          const firstCols = rows[0].split(",").map(c => c.replace(/^"|"$/g, "").trim());
+          const startIdx = Number.isNaN(Number(firstCols[0])) ? 1 : 0;
+
           const parsedHorses = [];
-          for (let i = 1; i < rows.length; i++) {
+          for (let i = startIdx; i < rows.length; i++) {
             const cols = rows[i].split(",").map(c => c.replace(/^"|"$/g, "").trim());
             if (cols.length >= 2) {
-              parsedHorses.push({
-                num: Number(cols[0]) || i,
-                waku: Number(cols[2]) || Math.min(8, Math.ceil(i / 2)),
-                name: cols[1] || `馬${i}`,
-                style: ["逃げ", "先行", "差し", "追込"].includes(cols[3]) ? cols[3] : "差し",
-                odds: Number(cols[4]) || 15.0,
-                score17: Number(cols[5]) || 72.0,
+              const num = Number(cols[0]) || (parsedHorses.length + 1);
+              const waku = Number(cols[2]) || Math.min(8, Math.ceil(num / 2));
+              const style = ["逃げ", "先行", "差し", "追込"].includes(cols[3]) ? cols[3] : "差し";
+              const odds = Number(cols[4]) || 15.0;
+              const score17 = Number(cols[5]) || 72.0;
+
+              const item = {
+                num,
+                waku,
+                name: cols[1] || `馬${num}`,
+                style,
+                odds,
+                score17,
                 stability: 75,
                 winRate: 0, place2Rate: 0, place3Rate: 0, winEv: 0, placeEv: 0
-              });
+              };
+              parsedHorses.push(item);
             }
           }
+
           if (parsedHorses.length) {
             horses = parsedHorses;
             updatePaceDisplay(null);
+            horses.forEach(h => {
+              h.stability = calcHorseStability(h, currentRace, paceState);
+            });
             runMonteCarlo(true);
             notify(`${horses.length}頭分のCSVを取り込みました`);
           }
@@ -1090,14 +1406,14 @@
       });
 
       document.getElementById("toggleEditGuideBtn").addEventListener("click", () => {
-        notify("各行の馬名・脚質・オッズを直接編集、または「17項目編集」でスコアを調整できます");
+        notify("馬名・脚質・安定度・オッズは直接編集、「17項目編集」でスコアを調整できます");
       });
 
       document.getElementById("genBetBtn").addEventListener("click", generate5000Bet);
 
       document.getElementById("addHorseBtn").addEventListener("click", () => {
         const nextNum = horses.length ? Math.max(...horses.map(h => h.num)) + 1 : 1;
-        horses.push({
+        const item = {
           num: nextNum,
           waku: Math.min(8, Math.ceil(nextNum / 2)),
           name: `追加馬${nextNum}`,
@@ -1106,7 +1422,9 @@
           stability: 74,
           odds: 14.0,
           winRate: 0, place2Rate: 0, place3Rate: 0, winEv: 0, placeEv: 0
-        });
+        };
+        item.stability = calcHorseStability(item, currentRace, paceState);
+        horses.push(item);
         updatePaceDisplay(null);
         runMonteCarlo(false);
         notify(`馬番 ${nextNum} を追加しました`);
