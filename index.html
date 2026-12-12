@@ -16,20 +16,15 @@
       --text-sub: #94a3b8;
       --text-muted: #64748b;
       --accent-green: #10b981;
-      --accent-green-bg: rgba(16, 185, 129, 0.14);
+      --accent-green-bg: rgba(16, 185, 129, 0.16);
       --accent-amber: #f59e0b;
-      --accent-amber-bg: rgba(245, 158, 11, 0.14);
+      --accent-amber-bg: rgba(245, 158, 11, 0.16);
       --accent-purple: #a855f7;
-      --accent-purple-bg: rgba(168, 85, 247, 0.16);
+      --accent-purple-bg: rgba(168, 85, 247, 0.18);
       --accent-blue: #38bdf8;
-      --accent-red: #ef4444;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background: radial-gradient(circle at top, #131c31 0%, var(--bg-main) 55%);
@@ -39,10 +34,7 @@
       padding: 20px 16px 64px;
     }
 
-    .container {
-      max-width: 1380px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1380px; margin: 0 auto; }
 
     .top-bar {
       display: flex;
@@ -52,35 +44,14 @@
       gap: 12px;
       margin-bottom: 18px;
       padding: 14px 18px;
-      background: rgba(17, 24, 39, 0.85);
+      background: rgba(17, 24, 39, 0.88);
       border: 1px solid var(--border);
       border-radius: 14px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #ffffff;
-    }
-
-    .brand-sub {
-      font-size: 0.8rem;
-      color: var(--text-sub);
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand-title { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.04em; }
+    .brand-sub { font-size: 0.8rem; color: var(--text-sub); }
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
     select, input[type="number"], input[type="text"] {
       background: var(--bg-input);
@@ -92,9 +63,7 @@
       outline: none;
     }
 
-    select:focus, input:focus {
-      border-color: var(--accent-blue);
-    }
+    select:focus, input:focus { border-color: var(--accent-blue); }
 
     .btn {
       border: 1px solid transparent;
@@ -103,7 +72,6 @@
       font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -111,29 +79,10 @@
       background: var(--bg-input);
     }
 
-    .btn:hover {
-      opacity: 0.92;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #04130d;
-    }
-
-    .btn-amber {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      color: #180f02;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border-color: var(--border-light);
-      color: var(--text-sub);
-    }
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: linear-gradient(135deg, #059669, #10b981); color: #04130d; }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); color: #180f02; }
+    .btn-outline { background: transparent; border-color: var(--border-light); color: var(--text-sub); }
 
     .btn-danger-sm {
       background: rgba(239, 68, 68, 0.14);
@@ -145,7 +94,6 @@
       cursor: pointer;
     }
 
-    /* Axis Cards */
     .axis-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -153,338 +101,124 @@
       margin-bottom: 18px;
     }
 
-    @media (max-width: 960px) {
-      .axis-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 960px) { .axis-grid { grid-template-columns: 1fr; } }
 
     .axis-card {
       background: var(--bg-card);
       border-radius: 14px;
       padding: 16px 18px;
       border: 1px solid var(--border);
-      position: relative;
     }
 
-    .axis-a {
-      border-color: rgba(16, 185, 129, 0.45);
-      box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.25);
-    }
+    .axis-a { border-color: rgba(16, 185, 129, 0.45); }
+    .axis-b { border-color: rgba(245, 158, 11, 0.45); }
+    .axis-c { border-color: rgba(168, 85, 247, 0.45); }
 
-    .axis-b {
-      border-color: rgba(245, 158, 11, 0.45);
-      box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.25);
-    }
+    .axis-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .axis-tag { font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+    .axis-a .axis-tag { background: var(--accent-green-bg); color: #34d399; }
+    .axis-b .axis-tag { background: var(--accent-amber-bg); color: #fbbf24; }
+    .axis-c .axis-tag { background: var(--accent-purple-bg); color: #c084fc; }
+    .axis-odds { font-size: 0.85rem; color: var(--text-sub); font-weight: 600; }
 
-    .axis-c {
-      border-color: rgba(168, 85, 247, 0.45);
-      box-shadow: inset 0 1px 0 rgba(168, 85, 247, 0.25);
-    }
-
-    .axis-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .axis-tag {
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    .axis-a .axis-tag {
-      background: var(--accent-green-bg);
-      color: #34d399;
-    }
-
-    .axis-b .axis-tag {
-      background: var(--accent-amber-bg);
-      color: #fbbf24;
-    }
-
-    .axis-c .axis-tag {
-      background: var(--accent-purple-bg);
-      color: #c084fc;
-    }
-
-    .axis-odds {
-      font-size: 0.85rem;
-      color: var(--text-sub);
-      font-weight: 600;
-    }
-
-    .axis-horse-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
+    .axis-horse-main { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
     .gate-num {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-light);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.92rem;
-      flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--bg-input); border: 1px solid var(--border-light);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.92rem; flex-shrink: 0;
     }
 
-    .axis-horse-name {
-      font-size: 1.2rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 8px;
-    }
-
-    .axis-b .axis-horse-name {
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-    }
+    .axis-horse-name { font-size: 1.2rem; font-weight: 800; padding: 4px 10px; border-radius: 8px; }
+    .axis-b .axis-horse-name { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
 
     .style-pill {
-      font-size: 0.74rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--bg-input);
-      color: var(--text-sub);
-      border: 1px solid var(--border-light);
+      font-size: 0.74rem; padding: 2px 8px; border-radius: 6px;
+      background: var(--bg-input); color: var(--text-sub); border: 1px solid var(--border-light);
     }
 
     .axis-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      text-align: center;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      text-align: center; padding-top: 10px; border-top: 1px solid var(--border);
     }
 
-    .metric-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .metric-val {
-      font-size: 0.98rem;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
+    .metric-label { font-size: 0.72rem; color: var(--text-muted); }
+    .metric-val { font-size: 0.98rem; font-weight: 800; margin-top: 2px; }
     .axis-a .metric-val { color: #34d399; }
     .axis-b .metric-val { color: #fbbf24; }
     .axis-c .metric-val { color: #c084fc; }
 
-    /* Action Toolbar */
     .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
     }
 
-    .toolbar-left, .toolbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .hint-text { font-size: 0.78rem; color: var(--text-muted); }
 
-    .hint-text {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    /* Table */
     .table-wrap {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow-x: auto;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; overflow-x: auto;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 1060px;
-    }
+    table { width: 100%; border-collapse: collapse; min-width: 1060px; }
 
     th {
-      background: var(--bg-card-2);
-      color: var(--text-sub);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 11px 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    th:hover {
-      color: var(--text-main);
+      background: var(--bg-card-2); color: var(--text-sub); font-size: 0.78rem;
+      font-weight: 700; padding: 11px 10px; text-align: left;
+      border-bottom: 1px solid var(--border); white-space: nowrap; cursor: pointer;
     }
 
     td {
-      padding: 9px 10px;
-      border-bottom: 1px solid rgba(31, 41, 55, 0.7);
-      font-size: 0.88rem;
-      vertical-align: middle;
-      white-space: nowrap;
+      padding: 9px 10px; border-bottom: 1px solid rgba(31, 41, 55, 0.7);
+      font-size: 0.88rem; vertical-align: middle; white-space: nowrap;
     }
 
-    tr:last-child td {
-      border-bottom: none;
-    }
+    tr:hover td { background: rgba(30, 41, 59, 0.45); }
 
-    tr:hover td {
-      background: rgba(30, 41, 59, 0.45);
-    }
+    .horse-cell { display: inline-flex; align-items: center; gap: 7px; }
+    .horse-name-input { width: 168px; font-weight: 700; }
+    .odds-input { width: 74px; text-align: right; font-weight: 700; }
 
-    .horse-cell {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .horse-name-input {
-      width: 168px;
-      font-weight: 700;
-    }
-
-    .odds-input {
-      width: 74px;
-      text-align: right;
-      font-weight: 700;
-    }
-
-    /* A / B / C Badges next to horse name */
-    .axis-badges {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
+    .axis-badges { display: inline-flex; align-items: center; gap: 4px; }
     .badge-axis {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 5px;
-      border-radius: 5px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: 0.02em;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px;
+      font-size: 0.7rem; font-weight: 800; line-height: 1;
     }
+    .badge-a { background: var(--accent-green-bg); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-b { background: var(--accent-amber-bg); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-c { background: var(--accent-purple-bg); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.45); }
 
-    .badge-a {
-      background: var(--accent-green-bg);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-    }
-
-    .badge-b {
-      background: var(--accent-amber-bg);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-    }
-
-    .badge-c {
-      background: var(--accent-purple-bg);
-      color: #c084fc;
-      border: 1px solid rgba(168, 85, 247, 0.45);
-    }
-
-    .num-bold {
-      font-weight: 800;
-    }
-
+    .num-bold { font-weight: 800; }
     .win-high { color: #34d399; font-weight: 800; }
     .ev-amber { color: #fbbf24; font-weight: 800; }
     .ev-purple { color: #c084fc; font-weight: 800; }
 
-    /* Bet Plan Panel */
     .plan-box {
-      margin-top: 18px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      display: none;
+      margin-top: 18px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 18px; display: none;
     }
+    .plan-box.active { display: block; }
+    .plan-title { font-size: 1rem; font-weight: 800; margin-bottom: 10px; color: #fbbf24; }
+    .plan-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+    .plan-item { background: var(--bg-card-2); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; }
 
-    .plan-box.active {
-      display: block;
-    }
-
-    .plan-title {
-      font-size: 1rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-      color: #fbbf24;
-    }
-
-    .plan-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 10px;
-    }
-
-    .plan-item {
-      background: var(--bg-card-2);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-    }
-
-    /* Toast */
     .toast {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid var(--accent-green);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      pointer-events: none;
-      z-index: 999;
+      position: fixed; bottom: 22px; right: 22px; background: #0f172a; color: #f8fafc;
+      border: 1px solid var(--accent-green); padding: 10px 16px; border-radius: 10px;
+      font-size: 0.86rem; font-weight: 700; opacity: 0; transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; z-index: 999;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="top-bar">
       <div class="brand">
-        <div>
-          <div class="brand-title">TURF QUANT 17</div>
-          <div class="brand-sub">17項目スコア × モンテカルロ期待値シミュレーター</div>
-        </div>
+        <div class="brand-title">TURF QUANT 17</div>
+        <div class="brand-sub">17項目スコア × モンテカルロ期待値シミュレーター</div>
       </div>
 
       <div class="controls-row">
@@ -506,7 +240,6 @@
       </div>
     </div>
 
-    <!-- Axis A / B / C Summary Cards -->
     <div class="axis-grid">
       <div class="axis-card axis-a">
         <div class="axis-header">
@@ -519,18 +252,9 @@
           <span class="style-pill" id="axisAStyle">-</span>
         </div>
         <div class="axis-metrics">
-          <div>
-            <div class="metric-label">連対率</div>
-            <div class="metric-val" id="axisAPlace2">0.0%</div>
-          </div>
-          <div>
-            <div class="metric-label">複勝率</div>
-            <div class="metric-val" id="axisAPlace3">0.0%</div>
-          </div>
-          <div>
-            <div class="metric-label">安定度</div>
-            <div class="metric-val" id="axisAStability">0%</div>
-          </div>
+          <div><div class="metric-label">連対率</div><div class="metric-val" id="axisAPlace2">0.0%</div></div>
+          <div><div class="metric-label">複勝率</div><div class="metric-val" id="axisAPlace3">0.0%</div></div>
+          <div><div class="metric-label">安定度</div><div class="metric-val" id="axisAStability">0%</div></div>
         </div>
       </div>
 
@@ -545,18 +269,9 @@
           <span class="style-pill" id="axisBStyle">-</span>
         </div>
         <div class="axis-metrics">
-          <div>
-            <div class="metric-label">単勝期待値</div>
-            <div class="metric-val" id="axisBWinEv">0.00</div>
-          </div>
-          <div>
-            <div class="metric-label">複勝期待値</div>
-            <div class="metric-val" id="axisBPlaceEv">0.00</div>
-          </div>
-          <div>
-            <div class="metric-label">17項目点</div>
-            <div class="metric-val" id="axisBScore">0.0点</div>
-          </div>
+          <div><div class="metric-label">単勝期待値</div><div class="metric-val" id="axisBWinEv">0.00</div></div>
+          <div><div class="metric-label">複勝期待値</div><div class="metric-val" id="axisBPlaceEv">0.00</div></div>
+          <div><div class="metric-label">17項目点</div><div class="metric-val" id="axisBScore">0.0点</div></div>
         </div>
       </div>
 
@@ -571,23 +286,13 @@
           <span class="style-pill" id="axisCStyle">-</span>
         </div>
         <div class="axis-metrics">
-          <div>
-            <div class="metric-label">複勝期待値</div>
-            <div class="metric-val" id="axisCPlaceEv">0.00</div>
-          </div>
-          <div>
-            <div class="metric-label">3着内率</div>
-            <div class="metric-val" id="axisCPlace3">0.0%</div>
-          </div>
-          <div>
-            <div class="metric-label">1着率</div>
-            <div class="metric-val" id="axisCWinRate">0.0%</div>
-          </div>
+          <div><div class="metric-label">複勝期待値</div><div class="metric-val" id="axisCPlaceEv">0.00</div></div>
+          <div><div class="metric-label">3着内率</div><div class="metric-val" id="axisCPlace3">0.0%</div></div>
+          <div><div class="metric-label">1着率</div><div class="metric-val" id="axisCWinRate">0.0%</div></div>
         </div>
       </div>
     </div>
 
-    <!-- Action Buttons -->
     <div class="toolbar">
       <div class="toolbar-left">
         <button class="btn btn-primary" id="editPanelBtn">出走馬シミュレーション結果 &amp; 17項目編集</button>
@@ -595,11 +300,10 @@
         <button class="btn btn-outline" id="addHorseBtn">+ 競走馬を手動追加</button>
       </div>
       <div class="toolbar-right">
-        <span class="hint-text">※各行の数値・脚質・オッズは直接編集可能／馬名横に該当軸（A・B・C）を表示</span>
+        <span class="hint-text">※各行の数値・脚質・オッズは直接編集＆「17項目編集」で微調整可</span>
       </div>
     </div>
 
-    <!-- Simulation Table -->
     <div class="table-wrap">
       <table>
         <thead>
@@ -623,7 +327,6 @@
       </table>
     </div>
 
-    <!-- Generated Bet Plan -->
     <div class="plan-box" id="betPlanBox">
       <div class="plan-title" id="betPlanTitle">5,000円 買い目提案</div>
       <div class="plan-list" id="betPlanList"></div>
@@ -636,23 +339,23 @@
     const STAKES_LIST = [
       {
         id: "hanshin_jf",
-        venue: "阪神",
-        label: "阪神ジュベナイルフィリーズ（G1・芝1600m）",
+        venue: "hanshin",
+        label: "阪神JF（G1・芝1600m）",
         horses: [
-          { num: 1, waku: 1, name: "ジーティーマイカ", style: "差し", score17: 89.0, stability: 84, odds: 2.4 },
-          { num: 2, waku: 1, name: "ラプチュラス", style: "先行", score17: 51.0, stability: 62, odds: 99.2 },
-          { num: 3, waku: 2, name: "ローズサルーテ", style: "差し", score17: 77.0, stability: 76, odds: 36.5 },
-          { num: 4, waku: 2, name: "タンタフェリチア", style: "先行", score17: 57.0, stability: 65, odds: 53.9 },
-          { num: 5, waku: 3, name: "シルバーウィル", style: "逃げ", score17: 76.0, stability: 74, odds: 18.9 },
-          { num: 6, waku: 3, name: "レイクイーン", style: "先行", score17: 56.0, stability: 64, odds: 49.7 },
-          { num: 7, waku: 4, name: "ルークウォーム", style: "先行", score17: 85.0, stability: 80, odds: 12.5 },
-          { num: 8, waku: 4, name: "イモージェン", style: "差し", score17: 70.0, stability: 72, odds: 22.2 }
+          { num: 1, waku: 1, name: "ジーティーマイカ", style: "差し", score17: 89.0, stability: 84, odds: 2.4, preset: { win: 62.5, p2: 87.0, p3: 95.8, wEv: 1.50, pEv: 1.31 } },
+          { num: 2, waku: 1, name: "ラプチュラス", style: "先行", score17: 51.0, stability: 62, odds: 99.2, preset: { win: 0.0, p2: 0.0, p3: 0.0, wEv: 0.00, pEv: 0.00 } },
+          { num: 3, waku: 2, name: "ローズサルーテ", style: "差し", score17: 77.0, stability: 76, odds: 36.5, preset: { win: 0.3, p2: 2.2, p3: 8.3, wEv: 0.12, pEv: 0.85 } },
+          { num: 4, waku: 2, name: "タンタフェリチア", style: "先行", score17: 57.0, stability: 65, odds: 53.9, preset: { win: 0.0, p2: 0.0, p3: 0.2, wEv: 0.00, pEv: 0.03 } },
+          { num: 5, waku: 3, name: "シルバーウィル", style: "逃げ", score17: 76.0, stability: 74, odds: 18.9, preset: { win: 0.7, p2: 4.1, p3: 12.2, wEv: 0.14, pEv: 0.69 } },
+          { num: 6, waku: 3, name: "レイクイーン", style: "先行", score17: 56.0, stability: 64, odds: 49.7, preset: { win: 0.0, p2: 0.1, p3: 0.3, wEv: 0.00, pEv: 0.04 } },
+          { num: 7, waku: 4, name: "ルークウォーム", style: "先行", score17: 85.0, stability: 80, odds: 12.5, preset: { win: 7.4, p2: 27.1, p3: 56.6, wEv: 0.93, pEv: 2.26 } },
+          { num: 8, waku: 4, name: "イモージェン", style: "差し", score17: 70.0, stability: 72, odds: 22.2, preset: { win: 0.4, p2: 2.8, p3: 9.3, wEv: 0.09, pEv: 0.61 } }
         ]
       },
       {
         id: "asahi_fs",
-        venue: "阪神",
-        label: "朝日杯フューチュリティS（G1・芝1600m）",
+        venue: "hanshin",
+        label: "朝日杯FS（G1・芝1600m）",
         horses: [
           { num: 1, waku: 1, name: "グランベルナデット", style: "差し", score17: 84.5, stability: 81, odds: 3.8 },
           { num: 2, waku: 2, name: "サトノクラウンズ", style: "先行", score17: 79.0, stability: 77, odds: 6.4 },
@@ -675,26 +378,31 @@
       el.textContent = message;
       el.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        el.classList.remove("show");
-      }, 2400);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function filterStakesByVenue(venue) {
       return STAKES_LIST.filter(s => !venue || s.venue === venue);
     }
 
-    function applyStakeId(stakeId) {
+    function applyStakeId(stakeId, usePreset = true) {
       const found = STAKES_LIST.find(s => s.id === stakeId) || STAKES_LIST[0];
       horses = found.horses.map(h => ({
         ...h,
-        winRate: 0,
-        place2Rate: 0,
-        place3Rate: 0,
-        winEv: 0,
-        placeEv: 0
+        winRate: usePreset && h.preset ? h.preset.win : 0,
+        place2Rate: usePreset && h.preset ? h.preset.p2 : 0,
+        place3Rate: usePreset && h.preset ? h.preset.p3 : 0,
+        winEv: usePreset && h.preset ? h.preset.wEv : 0,
+        placeEv: usePreset && h.preset ? h.preset.pEv : 0
       }));
-      runSimulation();
+
+      if (usePreset && found.horses.some(h => h.preset)) {
+        computeAxes();
+        renderAxesCards();
+        renderTable();
+      } else {
+        runSimulation();
+      }
     }
 
     function runSimulation() {
@@ -703,10 +411,10 @@
 
       const strengths = horses.map(h => {
         const odds = Math.max(1.1, Number(h.odds) || 10.0);
-        const scoreFactor = Math.exp(((Number(h.score17) || 65) - 70) / 14);
-        const stabFactor = 0.82 + ((Number(h.stability) || 70) / 100) * 0.36;
-        const implied = 1 / odds;
-        return Math.max(0.02, (implied * 0.55 + scoreFactor * 0.45) * stabFactor);
+        const scoreFactor = Math.exp(((Number(h.score17) || 65) - 72) / 12);
+        const stabFactor = 0.85 + ((Number(h.stability) || 70) / 100) * 0.35;
+        const implied = Math.pow(1 / odds, 0.72);
+        return Math.max(0.015, (implied * 0.55 + scoreFactor * 0.45) * stabFactor);
       });
 
       const winCounts = new Array(horses.length).fill(0);
@@ -716,40 +424,25 @@
       for (let t = 0; t < trialsCount; t++) {
         const remaining = horses.map((_, idx) => ({
           idx,
-          weight: strengths[idx] * (0.78 + Math.random() * 0.44)
+          weight: strengths[idx] * (0.75 + Math.random() * 0.5)
         }));
 
         const order = [];
         for (let pos = 0; pos < Math.min(3, remaining.length); pos++) {
           let totalW = 0;
-          for (let i = 0; i < remaining.length; i++) {
-            totalW += remaining[i].weight;
-          }
+          for (let i = 0; i < remaining.length; i++) totalW += remaining[i].weight;
           let r = Math.random() * totalW;
           let pickedIdx = 0;
           for (let i = 0; i < remaining.length; i++) {
             r -= remaining[i].weight;
-            if (r <= 0) {
-              pickedIdx = i;
-              break;
-            }
+            if (r <= 0) { pickedIdx = i; break; }
           }
-          const picked = remaining.splice(pickedIdx, 1)[0];
-          order.push(picked.idx);
+          order.push(remaining.splice(pickedIdx, 1)[0].idx);
         }
 
-        if (order[0] !== undefined) {
-          winCounts[order[0]]++;
-          place2Counts[order[0]]++;
-          place3Counts[order[0]]++;
-        }
-        if (order[1] !== undefined) {
-          place2Counts[order[1]]++;
-          place3Counts[order[1]]++;
-        }
-        if (order[2] !== undefined) {
-          place3Counts[order[2]]++;
-        }
+        if (order[0] !== undefined) { winCounts[order[0]]++; place2Counts[order[0]]++; place3Counts[order[0]]++; }
+        if (order[1] !== undefined) { place2Counts[order[1]]++; place3Counts[order[1]]++; }
+        if (order[2] !== undefined) { place3Counts[order[2]]++; }
       }
 
       horses.forEach((h, idx) => {
@@ -757,7 +450,7 @@
         const place2Prob = place2Counts[idx] / trialsCount;
         const place3Prob = place3Counts[idx] / trialsCount;
         const odds = Math.max(1.1, Number(h.odds) || 10.0);
-        const estPlaceOdds = Math.max(1.1, 1 + (odds - 1) * 0.28);
+        const estPlaceOdds = Math.max(1.1, 1 + (odds - 1) * 0.26);
 
         h.winRate = +(winProb * 100).toFixed(1);
         h.place2Rate = +(place2Prob * 100).toFixed(1);
@@ -777,28 +470,24 @@
         return;
       }
 
-      // 軸A：安定軸（複勝率・連対率・安定度トップ）
       const axisA = [...horses].sort((a, b) => {
         if (b.place3Rate !== a.place3Rate) return b.place3Rate - a.place3Rate;
         if (b.place2Rate !== a.place2Rate) return b.place2Rate - a.place2Rate;
         return b.stability - a.stability;
       })[0];
 
-      // 軸B：期待値軸（複勝期待値・単勝期待値最上位）
       const axisB = [...horses].sort((a, b) => {
-        const evSumA = a.placeEv + a.winEv * 0.85;
-        const evSumB = b.placeEv + b.winEv * 0.85;
-        if (evSumB !== evSumA) return evSumB - evSumA;
-        return b.winEv - a.winEv;
+        const scoreB_A = a.placeEv * 1.15 + a.winEv;
+        const scoreB_B = b.placeEv * 1.15 + b.winEv;
+        return scoreB_B - scoreB_A;
       })[0];
 
-      // 軸C：穴軸（10倍以上優先・激走期待値トップ）
       const longshots = horses.filter(h => Number(h.odds) >= 10.0);
       const poolC = longshots.length ? longshots : horses;
       const axisC = [...poolC].sort((a, b) => {
-        const holeA = a.placeEv * 1.1 + a.winEv * 0.9 + (a.place3Rate / 100);
-        const holeB = b.placeEv * 1.1 + b.winEv * 0.9 + (b.place3Rate / 100);
-        return holeB - holeA;
+        const scoreC_A = a.placeEv * 1.2 + a.winEv * 0.9;
+        const scoreC_B = b.placeEv * 1.2 + b.winEv * 0.9;
+        return scoreC_B - scoreC_A;
       })[0];
 
       currentAxes = {
@@ -904,10 +593,7 @@
         tbody.appendChild(tr);
       });
 
-      tbody.querySelectorAll("input, select").forEach(el => {
-        el.addEventListener("change", handleRowEdit);
-      });
-
+      tbody.querySelectorAll("input, select").forEach(el => el.addEventListener("change", handleRowEdit));
       tbody.querySelectorAll("[data-remove]").forEach(btn => {
         btn.addEventListener("click", () => {
           const targetNum = Number(btn.getAttribute("data-remove"));
@@ -932,8 +618,8 @@
         renderAxesCards();
         renderTable();
       } else if (field === "odds") {
-        const val = Math.max(1.0, Number(el.value) || 1.0);
-        target.odds = +val.toFixed(1);
+        target.odds = +Math.max(1.0, Number(el.value) || 1.0).toFixed(1);
+        delete target.preset;
         runSimulation();
       }
     }
@@ -1000,7 +686,7 @@
       selectEl.innerHTML = targetStakes.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
       selectEl.value = "hanshin_jf";
 
-      selectEl.addEventListener("change", () => applyStakeId(selectEl.value));
+      selectEl.addEventListener("change", () => applyStakeId(selectEl.value, false));
       document.getElementById("trialsSelect").addEventListener("change", runSimulation);
       document.getElementById("runSimBtn").addEventListener("click", () => {
         runSimulation();
@@ -1022,11 +708,7 @@
           score17: 72.0,
           stability: 72,
           odds: 15.0,
-          winRate: 0,
-          place2Rate: 0,
-          place3Rate: 0,
-          winEv: 0,
-          placeEv: 0
+          winRate: 0, place2Rate: 0, place3Rate: 0, winEv: 0, placeEv: 0
         });
         runSimulation();
         showToast(`馬番 ${nextNum} を追加しました`);
@@ -1045,7 +727,7 @@
         });
       });
 
-      applyStakeId("hanshin_jf");
+      applyStakeId("hanshin_jf", true);
     });
   </script>
 </body>
