@@ -24,11 +24,7 @@
       --blue: #38bdf8;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background: radial-gradient(circle at 50% -10%, #16223b 0%, var(--bg-base) 58%);
@@ -39,550 +35,177 @@
       padding: 14px 16px 56px;
     }
 
-    .wrap {
-      max-width: 1420px;
-      margin: 0 auto;
-    }
+    .wrap { max-width: 1420px; margin: 0 auto; }
 
-    /* Header */
     .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 16px;
-      background: rgba(14, 21, 37, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 10px 16px; background: rgba(14, 21, 37, 0.92);
+      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px;
     }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
 
     .tq-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 38px; height: 38px; border-radius: 10px;
       background: linear-gradient(135deg, #10b981, #047857);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 15px;
-      color: #03130c;
-      letter-spacing: -0.03em;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; color: #03130c; letter-spacing: -0.03em; flex-shrink: 0;
     }
 
-    .title-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .app-title {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.03em;
-    }
+    .title-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .app-title { font-size: 16px; font-weight: 900; letter-spacing: 0.03em; }
 
     .engine-pill {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.06em; padding: 2px 7px;
+      border-radius: 5px; background: rgba(16, 185, 129, 0.15); color: #34d399;
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
-    .app-sub {
-      font-size: 11px;
-      color: var(--text-sub);
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .app-sub { font-size: 11px; color: var(--text-sub); }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     select, input[type="number"], input[type="text"] {
-      background: var(--bg-input);
-      color: var(--text-main);
-      border: 1px solid var(--border-soft);
-      border-radius: 7px;
-      padding: 5px 8px;
-      font-size: 12px;
-      outline: none;
+      background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-soft);
+      border-radius: 7px; padding: 5px 8px; font-size: 12px; outline: none;
     }
 
-    select:focus, input:focus {
-      border-color: var(--green);
-    }
+    select:focus, input:focus { border-color: var(--green); }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 11px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-input);
-      color: var(--text-main);
-      cursor: pointer;
-      transition: opacity 0.12s ease, transform 0.06s ease;
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 7px;
+      font-size: 12px; font-weight: 700; border: 1px solid var(--border-soft);
+      background: var(--bg-input); color: var(--text-main); cursor: pointer;
     }
 
     .btn:hover { opacity: 0.92; }
-    .btn:active { transform: translateY(1px); }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #03150e; border-color: transparent; }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); color: #1c1102; border-color: transparent; }
+    .btn-ghost { background: rgba(26, 36, 59, 0.75); color: var(--text-main); }
+    .btn-xs { padding: 3px 7px; font-size: 11px; border-radius: 6px; }
 
-    .btn-green {
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #03150e;
-      border-color: transparent;
-    }
-
-    .btn-amber {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      color: #1c1102;
-      border-color: transparent;
-    }
-
-    .btn-ghost {
-      background: rgba(26, 36, 59, 0.75);
-      color: var(--text-main);
-    }
-
-    .btn-xs {
-      padding: 3px 7px;
-      font-size: 11px;
-      border-radius: 6px;
-    }
-
-    /* 3-Column Top Config Panels */
     .config-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px; margin-bottom: 14px;
     }
 
-    @media (max-width: 1100px) {
-      .config-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 1100px) { .config-grid { grid-template-columns: 1fr; } }
 
     .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 15px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
 
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .panel-title {
-      font-size: 13px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .panel-title { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
 
     .badge-course {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: rgba(56, 189, 248, 0.15);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px;
+      background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3);
     }
 
-    .filter-row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-bottom: 8px;
-    }
+    .filter-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
+    .filter-label { font-size: 10px; color: var(--text-muted); margin-bottom: 3px; }
 
-    .filter-label {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-    }
-
-    .meta-row-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .meta-box {
-      background: var(--bg-panel-2);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 7px;
-      text-align: center;
-    }
-
-    .meta-box-k {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .meta-box-v {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-top: 1px;
-    }
+    .meta-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .meta-box { background: var(--bg-panel-2); border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; text-align: center; }
+    .meta-box-k { font-size: 10px; color: var(--text-muted); }
+    .meta-box-v { font-size: 12px; font-weight: 800; color: var(--text-main); margin-top: 1px; }
 
     .course-note {
-      font-size: 11px;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.75);
-      border-left: 3px solid #f59e0b;
-      padding: 6px 9px;
-      border-radius: 6px;
-      margin-top: 6px;
+      font-size: 11px; color: #cbd5e1; background: rgba(15, 23, 42, 0.75);
+      border-left: 3px solid #f59e0b; padding: 6px 9px; border-radius: 6px; margin-top: 6px;
     }
 
-    /* Pace Panel */
-    .style-counts {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin: 4px 0 8px;
-    }
+    .style-counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px; }
+    .style-chip { background: var(--bg-panel-2); border: 1px solid var(--border); border-radius: 7px; padding: 5px 6px; text-align: center; }
+    .style-chip-name { font-size: 11px; color: var(--text-sub); font-weight: 700; }
+    .style-chip-num { font-size: 12px; font-weight: 800; color: #34d399; }
 
-    .style-chip {
-      background: var(--bg-panel-2);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 6px;
-      text-align: center;
-    }
-
-    .style-chip-name {
-      font-size: 11px;
-      color: var(--text-sub);
-      font-weight: 700;
-    }
-
-    .style-chip-num {
-      font-size: 12px;
-      font-weight: 800;
-      color: #34d399;
-    }
-
-    .pace-bar-item {
-      margin-bottom: 7px;
-    }
-
-    .pace-bar-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      margin-bottom: 3px;
-    }
-
-    .pace-track {
-      height: 7px;
-      background: var(--bg-input);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
+    .pace-bar-item { margin-bottom: 7px; }
+    .pace-bar-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+    .pace-track { height: 7px; background: var(--bg-input); border-radius: 999px; overflow: hidden; }
     .pace-fill-h { height: 100%; background: #ef4444; border-radius: 999px; }
     .pace-fill-m { height: 100%; background: #10b981; border-radius: 999px; }
     .pace-fill-s { height: 100%; background: #3b82f6; border-radius: 999px; }
 
-    /* Trial Panel */
-    .trial-desc {
-      font-size: 11px;
-      color: var(--text-sub);
-      line-height: 1.5;
-    }
-
-    .trial-buttons {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin: 6px 0;
-    }
-
+    .trial-desc { font-size: 11px; color: var(--text-sub); line-height: 1.5; }
+    .trial-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 6px 0; }
     .trial-btn {
-      padding: 6px 8px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 800;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-input);
-      color: var(--text-sub);
-      cursor: pointer;
-      text-align: center;
+      padding: 6px 8px; border-radius: 7px; font-size: 12px; font-weight: 800;
+      border: 1px solid var(--border-soft); background: var(--bg-input); color: var(--text-sub);
+      cursor: pointer; text-align: center;
     }
+    .trial-btn.active { background: rgba(16, 185, 129, 0.18); border-color: var(--green); color: #34d399; }
+    .run-big-btn { width: 100%; justify-content: center; padding: 9px 14px; font-size: 13px; font-weight: 900; }
 
-    .trial-btn.active {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: var(--green);
-      color: #34d399;
-    }
+    .axis-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 1000px) { .axis-row { grid-template-columns: 1fr; } }
 
-    .run-big-btn {
-      width: 100%;
-      justify-content: center;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 900;
-    }
-
-    /* Axis Cards A / B / C */
-    .axis-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 1000px) {
-      .axis-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .axis-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 16px;
-    }
-
+    .axis-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 13px 16px; }
     .axis-card.a { border-color: rgba(16, 185, 129, 0.45); }
     .axis-card.b { border-color: rgba(245, 158, 11, 0.45); }
     .axis-card.c { border-color: rgba(168, 85, 247, 0.45); }
 
-    .axis-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .axis-pill {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-
+    .axis-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .axis-pill { font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
     .axis-card.a .axis-pill { background: var(--green-soft); color: #34d399; }
     .axis-card.b .axis-pill { background: var(--amber-soft); color: #fbbf24; }
     .axis-card.c .axis-pill { background: var(--purple-soft); color: #c084fc; }
+    .axis-odds-lbl { font-size: 12px; color: var(--text-sub); font-weight: 700; }
 
-    .axis-odds-lbl {
-      font-size: 12px;
-      color: var(--text-sub);
-      font-weight: 700;
-    }
-
-    .axis-main {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin-bottom: 12px;
-    }
-
+    .axis-main { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
     .num-sq {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-soft);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 13px;
-      flex-shrink: 0;
+      width: 28px; height: 28px; border-radius: 7px; background: var(--bg-input);
+      border: 1px solid var(--border-soft); display: inline-flex; align-items: center;
+      justify-content: center; font-weight: 900; font-size: 13px; flex-shrink: 0;
     }
-
-    .axis-name {
-      font-size: 16px;
-      font-weight: 900;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .axis-card.b .axis-name {
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-    }
+    .axis-name { font-size: 16px; font-weight: 900; padding: 2px 8px; border-radius: 6px; }
+    .axis-card.b .axis-name { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
 
     .style-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--bg-input);
-      color: var(--text-sub);
-      border: 1px solid var(--border-soft);
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: var(--bg-input); color: var(--text-sub); border: 1px solid var(--border-soft);
     }
 
-    .axis-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      text-align: center;
-      padding-top: 9px;
-      border-top: 1px solid var(--border);
-    }
-
+    .axis-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; padding-top: 9px; border-top: 1px solid var(--border); }
     .stat-k { font-size: 10px; color: var(--text-muted); }
     .stat-v { font-size: 14px; font-weight: 900; margin-top: 2px; }
     .axis-card.a .stat-v { color: #34d399; }
     .axis-card.b .stat-v { color: #fbbf24; }
     .axis-card.c .stat-v { color: #c084fc; }
 
-    /* Middle Bar */
-    .mid-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    .mid-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .mid-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mid-note { font-size: 11px; color: var(--text-muted); }
 
-    .mid-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .mid-note {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    /* Table */
-    .table-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 1120px;
-    }
+    .table-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 1120px; }
 
     th {
-      background: #0b111e;
-      color: var(--text-sub);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 10px 9px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
+      background: #0b111e; color: var(--text-sub); font-size: 11px; font-weight: 800;
+      padding: 10px 9px; text-align: left; border-bottom: 1px solid var(--border);
+      cursor: pointer; user-select: none; white-space: nowrap;
     }
-
     th:hover { color: var(--text-main); }
 
     td {
-      padding: 8px 9px;
-      border-bottom: 1px solid rgba(30, 41, 59, 0.75);
-      font-size: 12px;
-      vertical-align: middle;
-      white-space: nowrap;
+      padding: 8px 9px; border-bottom: 1px solid rgba(30, 41, 59, 0.75);
+      font-size: 12px; vertical-align: middle; white-space: nowrap;
     }
-
     tr:hover td { background: rgba(26, 36, 59, 0.45); }
 
-    .name-cell {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .name-cell { display: inline-flex; align-items: center; gap: 6px; }
+    .name-input { width: 158px; font-weight: 700; }
+    .odds-input { width: 68px; text-align: right; font-weight: 800; }
 
-    .name-input {
-      width: 158px;
-      font-weight: 700;
-    }
-
-    .odds-input {
-      width: 68px;
-      text-align: right;
-      font-weight: 800;
-    }
-
-    /* A / B / C Icons next to Horse Name */
-    .abc-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
+    .abc-group { display: inline-flex; align-items: center; gap: 3px; }
     .abc-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 19px;
-      height: 19px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 900;
-      line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 19px; height: 19px; border-radius: 5px; font-size: 11px; font-weight: 900; line-height: 1;
     }
-
-    .abc-a {
-      background: var(--green-soft);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.5);
-    }
-
-    .abc-b {
-      background: var(--amber-soft);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.5);
-    }
-
-    .abc-c {
-      background: var(--purple-soft);
-      color: #c084fc;
-      border: 1px solid rgba(168, 85, 247, 0.5);
-    }
+    .abc-a { background: var(--green-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); }
+    .abc-b { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); }
+    .abc-c { background: var(--purple-soft); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.5); }
 
     .bold { font-weight: 800; }
     .c-win { color: #34d399; font-weight: 800; }
@@ -590,74 +213,34 @@
     .c-pev { color: #c084fc; font-weight: 800; }
 
     .edit-17-btn {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+      background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-
     .del-btn {
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 4px 7px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    /* Bet Plan Box */
     .bet-panel {
-      margin-top: 14px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: none;
+      margin-top: 14px; background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px; display: none;
     }
-
     .bet-panel.show { display: block; }
     .bet-title { font-size: 13px; font-weight: 900; color: #fbbf24; margin-bottom: 10px; }
     .bet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
-    .bet-card {
-      background: var(--bg-panel-2);
-      border: 1px solid var(--border-soft);
-      border-radius: 9px;
-      padding: 10px 12px;
-    }
+    .bet-card { background: var(--bg-panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 10px 12px; }
 
     .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid var(--green);
-      padding: 9px 15px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 800;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.18s ease, transform 0.18s ease;
-      pointer-events: none;
-      z-index: 999;
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #f8fafc;
+      border: 1px solid var(--green); padding: 9px 15px; border-radius: 9px; font-size: 12px;
+      font-weight: 800; opacity: 0; transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease; pointer-events: none; z-index: 999;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- Top Header -->
     <header class="header">
       <div class="brand-group">
         <div class="tq-logo">TQ</div>
@@ -679,9 +262,7 @@
       </div>
     </header>
 
-    <!-- 3 Config Panels -->
     <section class="config-grid">
-      <!-- Panel 1: JRA DB & Course -->
       <div class="panel">
         <div>
           <div class="panel-head">
@@ -694,10 +275,16 @@
               <div class="filter-label">競馬場フィルター（全10場）</div>
               <select id="venueFilter" style="width:100%;">
                 <option value="ALL">全10競馬場</option>
-                <option value="阪神" selected>阪神</option>
+                <option value="札幌">札幌</option>
+                <option value="函館">函館</option>
+                <option value="福島">福島</option>
+                <option value="新潟">新潟</option>
                 <option value="中山">中山</option>
                 <option value="東京">東京</option>
+                <option value="中京">中京</option>
                 <option value="京都">京都</option>
+                <option value="阪神" selected>阪神</option>
+                <option value="小倉">小倉</option>
               </select>
             </div>
             <div>
@@ -707,15 +294,16 @@
                 <option value="芝・右">芝・右</option>
                 <option value="芝・左">芝・左</option>
                 <option value="ダート・右">ダート・右</option>
+                <option value="ダート・左">ダート・左</option>
               </select>
             </div>
             <div>
               <div class="filter-label">距離区分</div>
               <select id="distFilter" style="width:100%;">
                 <option value="ALL">全距離</option>
-                <option value="1200-1400">短距離</option>
+                <option value="1200-1400">短距離（〜1400m）</option>
                 <option value="1600-1800">マイル〜中距離</option>
-                <option value="2000+">中長距離</option>
+                <option value="2000+">中長距離（2000m〜）</option>
               </select>
             </div>
           </div>
@@ -748,7 +336,6 @@
         </div>
       </div>
 
-      <!-- Panel 2: Pace Occurrence Probability -->
       <div class="panel">
         <div>
           <div class="panel-head">
@@ -757,22 +344,10 @@
           </div>
 
           <div class="style-counts">
-            <div class="style-chip">
-              <div class="style-chip-name">逃げ</div>
-              <div class="style-chip-num" id="cntEscape">1頭</div>
-            </div>
-            <div class="style-chip">
-              <div class="style-chip-name">先行</div>
-              <div class="style-chip-num" id="cntLead">7頭</div>
-            </div>
-            <div class="style-chip">
-              <div class="style-chip-name">差し</div>
-              <div class="style-chip-num" id="cntStalk">9頭</div>
-            </div>
-            <div class="style-chip">
-              <div class="style-chip-name">追込</div>
-              <div class="style-chip-num" id="cntCloser">1頭</div>
-            </div>
+            <div class="style-chip"><div class="style-chip-name">逃げ</div><div class="style-chip-num" id="cntEscape">1頭</div></div>
+            <div class="style-chip"><div class="style-chip-name">先行</div><div class="style-chip-num" id="cntLead">7頭</div></div>
+            <div class="style-chip"><div class="style-chip-name">差し</div><div class="style-chip-num" id="cntStalk">9頭</div></div>
+            <div class="style-chip"><div class="style-chip-name">追込</div><div class="style-chip-num" id="cntCloser">1頭</div></div>
           </div>
 
           <div class="pace-bar-item">
@@ -801,7 +376,6 @@
         </div>
       </div>
 
-      <!-- Panel 3: Monte Carlo Trial Settings -->
       <div class="panel">
         <div>
           <div class="panel-head">
@@ -825,7 +399,6 @@
       </div>
     </section>
 
-    <!-- Axis A / B / C Cards -->
     <section class="axis-row">
       <div class="axis-card a">
         <div class="axis-top">
@@ -879,7 +452,6 @@
       </div>
     </section>
 
-    <!-- Middle Action Bar -->
     <div class="mid-bar">
       <div class="mid-left">
         <button class="btn btn-green" id="toggleEditGuideBtn">出走馬シミュレーション結果 &amp; 17項目編集</button>
@@ -889,7 +461,6 @@
       <div class="mid-note">※各行の数値・脚質・オッズは直接編集＆「17項目編集」で微調整可／馬名横にA・B・C該当アイコンを表示</div>
     </div>
 
-    <!-- Horse Table -->
     <div class="table-box">
       <table>
         <thead>
@@ -913,7 +484,6 @@
       </table>
     </div>
 
-    <!-- Auto 5,000 JPY Bet Plan -->
     <div class="bet-panel" id="betPanel">
       <div class="bet-title">5,000円 買い目自動生成（10倍未満トリガミ防止・傾斜配分）</div>
       <div class="bet-grid" id="betGrid"></div>
@@ -924,15 +494,13 @@
 
   <script>
     const RACES = [
+      // 阪神
       {
         id: "hanshin_jf",
         label: "[G1] 阪神ジュベナイルF（阪神・芝1600m）",
         badge: "G1 / 阪神1600m",
-        venue: "阪神",
-        surface: "芝・右",
-        distance: 1600,
-        bias: "内有利・1〜4枠",
-        comment: "阪神ジュベナイルF（阪神芝右1600m）：阪神芝1600m（外回り・2歳牝馬G1）：内〜中枠の立ち回りと未脚持続力が鍵。",
+        venue: "阪神", surface: "芝・右", distance: 1600, bias: "内有利・1〜4枠",
+        comment: "阪神ジュベナイルF（阪神芝右1600m）：外回り・2歳牝馬G1。内〜中枠の立ち回りと末脚持続力が鍵。",
         pace: { h: 28, m: 48, s: 24 },
         horses: [
           { num: 1, waku: 1, name: "ジーティーマイカ", style: "差し", score17: 89.0, stability: 84, odds: 2.4, preset: { win: 62.0, p2: 87.3, p3: 95.9, wEv: 1.49, pEv: 1.31 } },
@@ -945,26 +513,60 @@
           { num: 8, waku: 4, name: "イモージェン", style: "差し", score17: 70.0, stability: 72, odds: 22.2, preset: { win: 0.5, p2: 3.1, p3: 9.8, wEv: 0.11, pEv: 0.64 } }
         ]
       },
-      {
-        id: "asahi_fs",
-        label: "[G1] 朝日杯フューチュリティS（阪神・芝1600m）",
-        badge: "G1 / 阪神1600m",
-        venue: "阪神",
-        surface: "芝・右",
-        distance: 1600,
-        bias: "フラット・中枠好位",
-        comment: "朝日杯FS（阪神芝右1600m）：2歳牡馬G1。直線坂後の持続力と先行〜好位差しが安定。",
-        pace: { h: 31, m: 46, s: 23 },
-        horses: [
-          { num: 1, waku: 1, name: "グランベルナデット", style: "差し", score17: 84.5, stability: 81, odds: 3.8 },
-          { num: 2, waku: 2, name: "サトノクラウンズ", style: "先行", score17: 79.0, stability: 77, odds: 6.4 },
-          { num: 3, waku: 3, name: "エトワールブリエ", style: "逃げ", score17: 74.0, stability: 71, odds: 14.2 },
-          { num: 4, waku: 4, name: "ノーブルライト", style: "差し", score17: 82.0, stability: 79, odds: 11.8 },
-          { num: 5, waku: 5, name: "ヴィクトリアス", style: "追込", score17: 68.5, stability: 67, odds: 28.5 },
-          { num: 6, waku: 6, name: "アルカディアム", style: "先行", score17: 72.0, stability: 73, odds: 19.6 }
-        ]
-      }
+      { id: "hanshin_asahi", label: "[G1] 朝日杯フューチュリティS（阪神・芝1600m）", badge: "G1 / 阪神1600m", venue: "阪神", surface: "芝・右", distance: 1600, bias: "フラット・中枠好位", comment: "阪神芝右1600m・2歳牡牝G1。坂を越えての持続力と先行〜好位差しが安定。" },
+      { id: "hanshin_osaka", label: "[G1] 大阪杯（阪神・芝2000m）", badge: "G1 / 阪神2000m", venue: "阪神", surface: "芝・右", distance: 2000, bias: "内〜中枠有利", comment: "阪神芝右2000m・古馬G1。好位立ち回りと先行・中団の機動力重視。" },
+      { id: "hanshin_oka", label: "[G1] 桜花賞（阪神・芝1600m）", badge: "G1 / 阪神1600m", venue: "阪神", surface: "芝・右", distance: 1600, bias: "内〜中枠・瞬発戦", comment: "阪神芝右1600m・3歳牝馬G1。速い流れからの切れ味とポジション取り。" },
+      { id: "hanshin_takarazuka", label: "[G1] 宝塚記念（阪神・芝2200m）", badge: "G1 / 阪神2200m", venue: "阪神", surface: "芝・右", distance: 2200, bias: "タフ・消耗戦", comment: "阪神芝右2200m・グランプリ。スタミナと早め仕掛けへの対応力。" },
+
+      // 中山
+      { id: "nakayama_arima", label: "[G1] 有馬記念（中山・芝2500m）", badge: "G1 / 中山2500m", venue: "中山", surface: "芝・右", distance: 2500, bias: "内〜中枠・持続戦", comment: "中山芝右2500m・グランプリ。コーナー6回の器用さとスタミナ。" },
+      { id: "nakayama_hopeful", label: "[G1] ホープフルS（中山・芝2000m）", badge: "G1 / 中山2000m", venue: "中山", surface: "芝・右", distance: 2000, bias: "好位〜中団前目", comment: "中山芝右2000m・2歳G1。急坂と小回りに対応できる機動力。" },
+      { id: "nakayama_satsuki", label: "[G1] 皐月賞（中山・芝2000m）", badge: "G1 / 中山2000m", venue: "中山", surface: "芝・右", distance: 2000, bias: "ペース流れ・地力", comment: "中山芝右2000m・牡馬クラシック第1弾。持続力と好位差し。" },
+      { id: "nakayama_sprinters", label: "[G1] スプリンターズS（中山・芝1200m）", badge: "G1 / 中山1200m", venue: "中山", surface: "芝・右", distance: 1200, bias: "前傾・スピード持続", comment: "中山芝右1200m・秋のスプリントG1。先行力と急坂での粘り。" },
+
+      // 東京
+      { id: "tokyo_derby", label: "[G1] 東京優駿・日本ダービー（東京・芝2400m）", badge: "G1 / 東京2400m", venue: "東京", surface: "芝・左", distance: 2400, bias: "瞬発力・中団差し", comment: "東京芝左2400m・3歳最高峰。長い直線での末脚と完成度。" },
+      { id: "tokyo_jc", label: "[G1] ジャパンC（東京・芝2400m）", badge: "G1 / 東京2400m", venue: "東京", surface: "芝・左", distance: 2400, bias: "高速〜平均・瞬発戦", comment: "東京芝左2400m・国際G1。総合力とトップスピードの持続。" },
+      { id: "tokyo_tenno_a", label: "[G1] 天皇賞（秋）（東京・芝2000m）", badge: "G1 / 東京2000m", venue: "東京", surface: "芝・左", distance: 2000, bias: "切れ味・好位差し", comment: "東京芝左2000m・王道G1。瞬発力と安定した先行〜中団力。" },
+      { id: "tokyo_february", label: "[G1] フェブラリーS（東京・ダート1600m）", badge: "G1 / 東京1600m", venue: "東京", surface: "ダート・左", distance: 1600, bias: "パワー＆スピード", comment: "東京ダート左1600m・春のマイルダートG1。芝スタートからの行き脚。" },
+
+      // 京都
+      { id: "kyoto_kikuka", label: "[G1] 菊花賞（京都・芝3000m）", badge: "G1 / 京都3000m", venue: "京都", surface: "芝・右", distance: 3000, bias: "スタミナ・淀の下り", comment: "京都芝右3000m・クラシック最終戦。長距離適性と下り坂の加速。" },
+      { id: "kyoto_tenno_s", label: "[G1] 天皇賞（春）（京都・芝3200m）", badge: "G1 / 京都3200m", venue: "京都", surface: "芝・右", distance: 3200, bias: "長距離スタミナ", comment: "京都芝右3200m・伝統の長距離G1。折り合いとスタミナ温存。" },
+      { id: "kyoto_mcs", label: "[G1] マイルCS（京都・芝1600m）", badge: "G1 / 京都1600m", venue: "京都", surface: "芝・右", distance: 1600, bias: "外回り・瞬発力", comment: "京都芝右1600m・秋のマイルG1。外回りの広い直線での伸び脚。" },
+      { id: "kyoto_qei", label: "[G1] エリザベス女王杯（京都・芝2200m）", badge: "G1 / 京都2200m", venue: "京都", surface: "芝・右", distance: 2200, bias: "内〜中枠・持続戦", comment: "京都芝右2200m・牝馬G1。立ち回りの巧さと中距離スタミナ。" },
+
+      // 中京
+      { id: "chukyo_takamatsunomiya", label: "[G1] 高松宮記念（中京・芝1200m）", badge: "G1 / 中京1200m", venue: "中京", surface: "芝・左", distance: 1200, bias: "急坂・パワー短距離", comment: "中京芝左1200m・春のスプリントG1。急坂をこなすパワーと末脚。" },
+      { id: "chukyo_champions", label: "[G1] チャンピオンズC（中京・ダート1800m）", badge: "G1 / 中京1800m", venue: "中京", surface: "ダート・左", distance: 1800, bias: "タフ・先行〜好位", comment: "中京ダート左1800m・ダート王決定戦。先行力と急坂での粘り。" },
+
+      // 札幌
+      { id: "sapporo_kinen", label: "[G2] 札幌記念（札幌・芝2000m）", badge: "G2 / 札幌2000m", venue: "札幌", surface: "芝・右", distance: 2000, bias: "洋芝・好位立ち回り", comment: "札幌芝右2000m・夏のスーパーG2。洋芝適性と先行〜中団力。" },
+      { id: "sapporo_keeneland", label: "[G3] キーンランドC（札幌・芝1200m）", badge: "G3 / 札幌1200m", venue: "札幌", surface: "芝・右", distance: 1200, bias: "洋芝短距離・先行力", comment: "札幌芝右1200m・サマースプリントシリーズ。洋芝適性とスピード。" },
+
+      // 函館
+      { id: "hakodate_kinen", label: "[G3] 函館記念（函館・芝2000m）", badge: "G3 / 函館2000m", venue: "函館", surface: "芝・右", distance: 2000, bias: "洋芝・ハンデ戦", comment: "函館芝右2000m・夏の名物ハンデ重賞。洋芝適性と斤量バランス。" },
+      { id: "hakodate_sprint", label: "[G3] 函館スプリントS（函館・芝1200m）", badge: "G3 / 函館1200m", venue: "函館", surface: "芝・右", distance: 1200, bias: "小回り・先行有利", comment: "函館芝右1200m・開幕期の短距離重賞。好位先行と器用さ。" },
+
+      // 福島
+      { id: "fukushima_tanabata", label: "[G3] 七夕賞（福島・芝2000m）", badge: "G3 / 福島2000m", venue: "福島", surface: "芝・右", distance: 2000, bias: "小回り・ハンデ波乱", comment: "福島芝右2000m・夏の名物ハンデ重賞。小回り機動力とペース読み。" },
+      { id: "fukushima_kinen", label: "[G3] 福島記念（福島・芝2000m）", badge: "G3 / 福島2000m", venue: "福島", surface: "芝・右", distance: 2000, bias: "内〜中枠・持続力", comment: "福島芝右2000m・秋のハンデ重賞。小回り適性と先行〜好位差し。" },
+
+      // 新潟
+      { id: "niigata_kinen", label: "[G3] 新潟記念（新潟・芝2000m）", badge: "G3 / 新潟2000m", venue: "新潟", surface: "芝・左", distance: 2000, bias: "外回り・末脚勝負", comment: "新潟芝左2000m・長い直線での末脚とハンデ適性が問われる一戦。" },
+      { id: "niigata_ivis", label: "[G3] アイビスサマーダッシュ（新潟・芝1000m）", badge: "G3 / 新潟1000m", venue: "新潟", surface: "芝・左", distance: 1000, bias: "直線1000m・外ラチ", comment: "新潟芝直線1000m・唯一の直線重賞。外枠・ラチ沿いのスピード勝負。" },
+
+      // 小倉
+      { id: "kokura_kinen", label: "[G3] 小倉記念（小倉・芝2000m）", badge: "G3 / 小倉2000m", venue: "小倉", surface: "芝・右", distance: 2000, bias: "小回り・先行〜中団", comment: "小倉芝右2000m・夏の小回り中距離重賞。好位立ち回りと持続力。" },
+      { id: "kokura_kitakyushu", label: "[G3] 北九州記念（小倉・芝1200m）", badge: "G3 / 小倉1200m", venue: "小倉", surface: "芝・右", distance: 1200, bias: "ハイペース・短距離", comment: "小倉芝右1200m・夏の短距離ハンデ重賞。前傾ラップへの対応力。" }
     ];
+
+    const SAMPLE_NAMES = [
+      "アドマイヤベル", "スマートラプター", "レガレイラ", "シンエンペラー",
+      "ダノンデサイル", "コスモキュランダ", "アーバンシック", "エコロヴァルツ",
+      "ステレンボッシュ", "チェルヴィニア", "ブレイディヴェーグ", "ソウルラッシュ"
+    ];
+    const STYLES = ["逃げ", "先行", "差し", "追込"];
 
     let currentRace = RACES[0];
     let horses = [];
@@ -987,6 +589,47 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function buildHorsesForRace(race) {
+      if (race.horses && race.horses.length) {
+        return race.horses.map(h => ({
+          ...h,
+          winRate: h.preset ? h.preset.win : 0,
+          place2Rate: h.preset ? h.preset.p2 : 0,
+          place3Rate: h.preset ? h.preset.p3 : 0,
+          winEv: h.preset ? h.preset.wEv : 0,
+          placeEv: h.preset ? h.preset.pEv : 0
+        }));
+      }
+
+      // Seeded deterministic mock field per race so each race has consistent realistic runners
+      let seed = 0;
+      for (let i = 0; i < race.id.length; i++) seed += race.id.charCodeAt(i) * (i + 3);
+      const rand = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+
+      const oddsBase = [2.8, 4.6, 7.2, 11.4, 15.8, 23.5, 38.0, 64.5];
+      return oddsBase.map((baseOd, idx) => {
+        const num = idx + 1;
+        const waku = Math.min(8, Math.ceil(num / 2));
+        const nameIdx = (idx * 2 + Math.floor(rand() * 5)) % SAMPLE_NAMES.length;
+        const style = STYLES[(idx + Math.floor(rand() * 4)) % STYLES.length];
+        const score17 = +(88 - idx * 3.8 + (rand() - 0.5) * 6).toFixed(1);
+        const stability = Math.min(92, Math.max(58, Math.round(85 - idx * 2.8 + (rand() - 0.5) * 8)));
+        const odds = +(baseOd * (0.9 + rand() * 0.25)).toFixed(1);
+        return {
+          num, waku,
+          name: `${SAMPLE_NAMES[nameIdx]}${num}`,
+          style,
+          score17,
+          stability,
+          odds,
+          winRate: 0, place2Rate: 0, place3Rate: 0, winEv: 0, placeEv: 0
+        };
+      });
     }
 
     function populateSelectors() {
@@ -1014,11 +657,22 @@
       const targetId = list.some(r => r.id === currentRace.id) ? currentRace.id : list[0].id;
       presetSel.value = targetId;
       headerSel.value = targetId;
+
+      if (targetId !== currentRace.id) {
+        loadRace(targetId, true);
+      }
     }
 
     function loadRace(raceId, keepPreset = true) {
       const found = RACES.find(r => r.id === raceId) || RACES[0];
       currentRace = found;
+
+      // Sync venue filter if race is from another venue
+      const venueSel = document.getElementById("venueFilter");
+      if (venueSel.value !== "ALL" && venueSel.value !== found.venue) {
+        venueSel.value = "ALL";
+        populateSelectors();
+      }
 
       document.getElementById("presetSelect").value = found.id;
       document.getElementById("headerRaceSelect").value = found.id;
@@ -1029,18 +683,10 @@
       document.getElementById("infoBias").textContent = found.bias;
       document.getElementById("courseComment").textContent = found.comment;
 
-      horses = found.horses.map(h => ({
-        ...h,
-        winRate: keepPreset && h.preset ? h.preset.win : 0,
-        place2Rate: keepPreset && h.preset ? h.preset.p2 : 0,
-        place3Rate: keepPreset && h.preset ? h.preset.p3 : 0,
-        winEv: keepPreset && h.preset ? h.preset.wEv : 0,
-        placeEv: keepPreset && h.preset ? h.preset.pEv : 0
-      }));
+      horses = buildHorsesForRace(found);
+      updatePaceDisplay(found.pace || null);
 
-      updatePaceDisplay(found.pace);
-
-      if (keepPreset && found.horses.some(h => h.preset)) {
+      if (keepPreset && found.horses && found.horses.some(h => h.preset)) {
         computeAxes();
         renderAxes();
         renderTable();
@@ -1376,8 +1022,8 @@
         document.getElementById(id).addEventListener("change", populateSelectors);
       });
 
-      document.getElementById("presetSelect").addEventListener("change", e => loadRace(e.target.value, false));
-      document.getElementById("headerRaceSelect").addEventListener("change", e => loadRace(e.target.value, false));
+      document.getElementById("presetSelect").addEventListener("change", e => loadRace(e.target.value, true));
+      document.getElementById("headerRaceSelect").addEventListener("change", e => loadRace(e.target.value, true));
 
       document.querySelectorAll(".trial-btn").forEach(btn => {
         btn.addEventListener("click", () => {
