@@ -141,7 +141,10 @@
     .axis-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
     @media (max-width: 1000px) { .axis-row { grid-template-columns: 1fr; } }
 
-    .axis-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 13px 16px; }
+    .axis-card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    }
     .axis-card.a { border-color: rgba(16, 185, 129, 0.45); }
     .axis-card.b { border-color: rgba(245, 158, 11, 0.45); }
     .axis-card.c { border-color: rgba(168, 85, 247, 0.45); }
@@ -153,7 +156,7 @@
     .axis-card.c .axis-pill { background: var(--purple-soft); color: #c084fc; }
     .axis-odds-lbl { font-size: 12px; color: var(--text-sub); font-weight: 700; }
 
-    .axis-main { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+    .axis-main { display: flex; align-items: center; gap: 9px; margin-bottom: 11px; }
     .num-sq {
       width: 28px; height: 28px; border-radius: 7px; background: var(--bg-input);
       border: 1px solid var(--border-soft); display: inline-flex; align-items: center;
@@ -173,6 +176,29 @@
     .axis-card.a .stat-v { color: #34d399; }
     .axis-card.b .stat-v { color: #fbbf24; }
     .axis-card.c .stat-v { color: #c084fc; }
+
+    /* 2位・3位リスト表示 */
+    .axis-runners {
+      margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border-soft);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .axis-runner-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(19, 28, 49, 0.85); border: 1px solid rgba(41, 53, 72, 0.65);
+      border-radius: 7px; padding: 5px 8px; font-size: 11px;
+    }
+    .runner-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .rank-chip {
+      font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 4px;
+      background: var(--bg-input); color: var(--text-sub); flex-shrink: 0;
+    }
+    .axis-card.a .rank-chip { color: #34d399; }
+    .axis-card.b .rank-chip { color: #fbbf24; }
+    .axis-card.c .rank-chip { color: #c084fc; }
+    .runner-num { font-weight: 900; color: var(--text-main); flex-shrink: 0; }
+    .runner-name { font-weight: 800; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .runner-right { display: flex; align-items: center; gap: 7px; color: var(--text-sub); font-size: 10px; font-weight: 700; flex-shrink: 0; }
+    .runner-metric { font-weight: 800; color: var(--text-main); }
 
     .mid-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .mid-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -222,7 +248,6 @@
       padding: 4px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    /* Integrated 5,000 JPY Bet Panel */
     .bet-panel {
       margin-top: 14px; background: var(--bg-panel); border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 12px; padding: 15px 17px; display: none;
@@ -427,54 +452,63 @@
 
     <section class="axis-row">
       <div class="axis-card a">
-        <div class="axis-top">
-          <span class="axis-pill">軸A：安定軸（複勝率・連対率トップ）</span>
-          <span class="axis-odds-lbl" id="aOdds">想定 2.4倍</span>
+        <div>
+          <div class="axis-top">
+            <span class="axis-pill">軸A：安定軸（複勝率・連対率トップ）</span>
+            <span class="axis-odds-lbl" id="aOdds">想定 2.4倍</span>
+          </div>
+          <div class="axis-main">
+            <span class="num-sq" id="aNum">1</span>
+            <span class="axis-name" id="aName">ジーティーマイカ</span>
+            <span class="style-tag" id="aStyle">差し</span>
+          </div>
+          <div class="axis-stats">
+            <div><div class="stat-k">連対率</div><div class="stat-v" id="aP2">-</div></div>
+            <div><div class="stat-k">複勝率</div><div class="stat-v" id="aP3">-</div></div>
+            <div><div class="stat-k">安定度</div><div class="stat-v" id="aStab">-</div></div>
+          </div>
         </div>
-        <div class="axis-main">
-          <span class="num-sq" id="aNum">1</span>
-          <span class="axis-name" id="aName">ジーティーマイカ</span>
-          <span class="style-tag" id="aStyle">差し</span>
-        </div>
-        <div class="axis-stats">
-          <div><div class="stat-k">連対率</div><div class="stat-v" id="aP2">-</div></div>
-          <div><div class="stat-k">複勝率</div><div class="stat-v" id="aP3">-</div></div>
-          <div><div class="stat-k">安定度</div><div class="stat-v" id="aStab">-</div></div>
-        </div>
+        <div class="axis-runners" id="aTop3"></div>
       </div>
 
       <div class="axis-card b">
-        <div class="axis-top">
-          <span class="axis-pill">軸B：期待値軸（複勝・単勝EV最上位）</span>
-          <span class="axis-odds-lbl" id="bOdds">-</span>
+        <div>
+          <div class="axis-top">
+            <span class="axis-pill">軸B：期待値軸（複勝・単勝EV最上位）</span>
+            <span class="axis-odds-lbl" id="bOdds">-</span>
+          </div>
+          <div class="axis-main">
+            <span class="num-sq" id="bNum">-</span>
+            <span class="axis-name" id="bName">-</span>
+            <span class="style-tag" id="bStyle">-</span>
+          </div>
+          <div class="axis-stats">
+            <div><div class="stat-k">単勝期待値</div><div class="stat-v" id="bWev">-</div></div>
+            <div><div class="stat-k">複勝期待値</div><div class="stat-v" id="bPev">-</div></div>
+            <div><div class="stat-k">17項目点</div><div class="stat-v" id="bScore">-</div></div>
+          </div>
         </div>
-        <div class="axis-main">
-          <span class="num-sq" id="bNum">-</span>
-          <span class="axis-name" id="bName">-</span>
-          <span class="style-tag" id="bStyle">-</span>
-        </div>
-        <div class="axis-stats">
-          <div><div class="stat-k">単勝期待値</div><div class="stat-v" id="bWev">-</div></div>
-          <div><div class="stat-k">複勝期待値</div><div class="stat-v" id="bPev">-</div></div>
-          <div><div class="stat-k">17項目点</div><div class="stat-v" id="bScore">-</div></div>
-        </div>
+        <div class="axis-runners" id="bTop3"></div>
       </div>
 
       <div class="axis-card c">
-        <div class="axis-top">
-          <span class="axis-pill">軸C：穴軸（10倍以上・激走期待値）</span>
-          <span class="axis-odds-lbl" id="cOdds">-</span>
+        <div>
+          <div class="axis-top">
+            <span class="axis-pill">軸C：穴軸（10倍以上・激走期待値）</span>
+            <span class="axis-odds-lbl" id="cOdds">-</span>
+          </div>
+          <div class="axis-main">
+            <span class="num-sq" id="cNum">-</span>
+            <span class="axis-name" id="cName">-</span>
+            <span class="style-tag" id="cStyle">-</span>
+          </div>
+          <div class="axis-stats">
+            <div><div class="stat-k">複勝期待値</div><div class="stat-v" id="cPev">-</div></div>
+            <div><div class="stat-k">3着内率</div><div class="stat-v" id="cP3">-</div></div>
+            <div><div class="stat-k">1着率</div><div class="stat-v" id="cWin">-</div></div>
+          </div>
         </div>
-        <div class="axis-main">
-          <span class="num-sq" id="cNum">-</span>
-          <span class="axis-name" id="cName">-</span>
-          <span class="style-tag" id="cStyle">-</span>
-        </div>
-        <div class="axis-stats">
-          <div><div class="stat-k">複勝期待値</div><div class="stat-v" id="cPev">-</div></div>
-          <div><div class="stat-k">3着内率</div><div class="stat-v" id="cP3">-</div></div>
-          <div><div class="stat-k">1着率</div><div class="stat-v" id="cWin">-</div></div>
-        </div>
+        <div class="axis-runners" id="cTop3"></div>
       </div>
     </section>
 
@@ -607,6 +641,7 @@
     let sortCol = "num";
     let sortAsc = true;
     let axes = { a: null, b: null, c: null };
+    let axisRankings = { a: [], b: [], c: [] };
 
     function notify(msg) {
       const el = document.getElementById("toast");
@@ -624,11 +659,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    /**
-     * 強化版・安定度計算ロジック
-     * 過去実績水準（17項目スコア＆想定オッズ由来の連対・複勝傾向）、脚質、
-     * 展開ペース（H/M/S）との適合度、枠順・コース/馬場バイアスとの向き不向きを統合
-     */
     function calcHorseStability(h, race = currentRace, pace = paceState) {
       const score = Number(h.score17) || 70;
       const odds = Math.max(1.1, Number(h.odds) || 15.0);
@@ -638,16 +668,13 @@
       const surfaceText = (race && race.surface) ? String(race.surface) : "";
       const fieldSize = Math.max(8, horses.length || 18);
 
-      // 1. 17項目スコア & オッズ水準（過去の連対・複勝実績水準の代理指標）
       const scoreFactor = (score - 70) * 0.58;
       const impliedPlaceProb = Math.min(0.95, 1 / Math.pow(odds, 0.44));
       const oddsFactor = (impliedPlaceProb - 0.34) * 26;
 
-      // 2. 脚質ベースの立ち回り安定性
       const styleBaseMap = { "先行": 3.5, "差し": 2.0, "逃げ": -1.5, "追込": -4.5 };
       const styleFactor = styleBaseMap[style] ?? 0;
 
-      // 3. 展開ペース（H / M / S）との適合度
       let paceFactor = 0;
       const hProb = (pace?.h ?? 28) / 100;
       const sProb = (pace?.s ?? 24) / 100;
@@ -657,7 +684,6 @@
         paceFactor += (hProb - sProb) * 12;
       }
 
-      // 4. 馬場・コースバイアス＆枠順との向き不向き
       let biasFactor = 0;
       if (biasText.includes("内有利") || biasText.includes("1〜4枠")) {
         if (waku <= 4) biasFactor += 3.0;
@@ -672,7 +698,6 @@
         biasFactor += (score >= 76 ? 2.5 : -2.5);
       }
 
-      // 5. スコアとオッズの乖離（過小評価・過大評価の補正）
       const expectedScoreFromOdds = 92 - Math.log(odds) * 8.2;
       const valueGap = Math.max(-4, Math.min(4, (score - expectedScoreFromOdds) * 0.25));
 
@@ -828,7 +853,6 @@
         const stabTerm = 0.82 + ((Number(h.stability) || 70) / 100) * 0.38;
         const oddsTerm = Math.pow(1 / odds, 0.72);
 
-        // 展開・枠順バイアス微補正
         let ctxMult = 1.0;
         if ((biasText.includes("内有利") || biasText.includes("1〜4枠")) && Number(h.waku) <= 4) {
           ctxMult += 0.06;
@@ -848,7 +872,6 @@
 
       for (let i = 0; i < trials; i++) {
         const pool = horses.map((h, idx) => {
-          // 安定度が高い馬ほど乱数の振れ幅が小さく、低い馬ほど大きくブレる
           const stabRatio = Math.min(0.95, Math.max(0.45, (Number(h.stability) || 70) / 100));
           const spread = (1 - stabRatio) * 0.95;
           const jitter = 1 + (Math.random() - 0.5) * 2 * spread;
@@ -900,33 +923,57 @@
     function computeAxes() {
       if (!horses.length) {
         axes = { a: null, b: null, c: null };
+        axisRankings = { a: [], b: [], c: [] };
         return;
       }
 
-      const axisA = [...horses].sort((x, y) => {
+      const rankedA = [...horses].sort((x, y) => {
         const scoreX = x.place3Rate * 0.65 + x.place2Rate * 0.35 + x.stability * 0.25;
         const scoreY = y.place3Rate * 0.65 + y.place2Rate * 0.35 + y.stability * 0.25;
         return scoreY - scoreX;
-      })[0];
+      });
 
-      const axisB = [...horses].sort((x, y) => {
+      const rankedB = [...horses].sort((x, y) => {
         const valX = x.placeEv * 1.15 + x.winEv;
         const valY = y.placeEv * 1.15 + y.winEv;
         return valY - valX;
-      })[0];
+      });
 
       const over10 = horses.filter(h => Number(h.odds) >= 10.0);
       const poolC = over10.length ? over10 : horses;
-      const axisC = [...poolC].sort((x, y) => {
+      const rankedCBase = [...poolC].sort((x, y) => {
         const valX = x.placeEv * 1.2 + x.winEv * 0.9;
         const valY = y.placeEv * 1.2 + y.winEv * 0.9;
         return valY - valX;
-      })[0];
+      });
+
+      const aTop = rankedA[0] || null;
+      const bTop = rankedB[0] || null;
+      const excludedForC = new Set([aTop?.num, bTop?.num].filter(Boolean));
+      const cNonDup = rankedCBase.filter(h => !excludedForC.has(h.num));
+      const cTop = cNonDup[0] || rankedCBase[0] || null;
+
+      // 各軸の1位〜3位リストを構築
+      const buildTop3 = (primary, fallbackList) => {
+        const list = [];
+        if (primary) list.push(primary);
+        for (const h of fallbackList) {
+          if (list.length >= 3) break;
+          if (!list.some(item => item.num === h.num)) list.push(h);
+        }
+        return list.slice(0, 3);
+      };
 
       axes = {
-        a: axisA ? axisA.num : null,
-        b: axisB ? axisB.num : null,
-        c: axisC ? axisC.num : null
+        a: aTop ? aTop.num : null,
+        b: bTop ? bTop.num : null,
+        c: cTop ? cTop.num : null
+      };
+
+      axisRankings = {
+        a: buildTop3(aTop, rankedA),
+        b: buildTop3(bTop, rankedB),
+        c: buildTop3(cTop, [...cNonDup, ...rankedCBase])
       };
     }
 
@@ -936,6 +983,42 @@
       if (axes.b === num) icons.push(`<span class="abc-icon abc-b" title="軸B：期待値軸">B</span>`);
       if (axes.c === num) icons.push(`<span class="abc-icon abc-c" title="軸C：穴軸">C</span>`);
       return icons.join("");
+    }
+
+    function renderTop3SubList(containerId, list, type) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const subList = list.slice(1, 3);
+      if (!subList.length) {
+        el.innerHTML = "";
+        return;
+      }
+
+      el.innerHTML = subList.map((h, idx) => {
+        const rankLabel = `${idx + 2}位`;
+        let metricText = "";
+        if (type === "a") {
+          metricText = `複${h.place3Rate.toFixed(1)}% / 連${h.place2Rate.toFixed(1)}%`;
+        } else if (type === "b") {
+          metricText = `EV ${h.placeEv.toFixed(2)} / ${Number(h.score17).toFixed(1)}点`;
+        } else {
+          metricText = `EV ${h.placeEv.toFixed(2)} / 3内${h.place3Rate.toFixed(1)}%`;
+        }
+
+        return `
+          <div class="axis-runner-item">
+            <div class="runner-left">
+              <span class="rank-chip">${rankLabel}</span>
+              <span class="runner-num">${h.num}</span>
+              <span class="runner-name">${esc(h.name)}</span>
+            </div>
+            <div class="runner-right">
+              <span>${Number(h.odds).toFixed(1)}倍</span>
+              <span class="runner-metric">${metricText}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderAxes() {
@@ -972,6 +1055,10 @@
         document.getElementById("cP3").textContent = `${c.place3Rate.toFixed(1)}%`;
         document.getElementById("cWin").textContent = `${c.winRate.toFixed(1)}%`;
       }
+
+      renderTop3SubList("aTop3", axisRankings.a || [], "a");
+      renderTop3SubList("bTop3", axisRankings.b || [], "b");
+      renderTop3SubList("cTop3", axisRankings.c || [], "c");
     }
 
     function renderTable() {
@@ -1093,11 +1180,6 @@
       });
     }
 
-    /**
-     * 全情報連動の5,000円買い目自動計算
-     * 軸A/B/C・複勝率/連対率/1着率・単勝EV/複勝EV・17項目スコア・展開ペース・コースバイアスを統合し、
-     * 10倍未満トリガミ防止＆総投資5,000円（100円単位）に傾斜配分
-     */
     function generate5000Bet() {
       if (horses.length < 3) {
         notify("3頭以上の出走馬が必要です");
@@ -1112,7 +1194,6 @@
       const sProb = paceState.s / 100;
       const biasText = currentRace.bias || "";
 
-      // 各馬の総合買い目適性インデックスを全指標から算出
       const ranked = horses.map(h => {
         let paceBonus = 1.0;
         if (h.style === "差し" || h.style === "追込") paceBonus += (hProb - sProb) * 0.25;
@@ -1148,9 +1229,7 @@
         const pairKey = `${type}-${[h1.num, h2.num].sort((x, y) => x - y).join("-")}`;
         if (candidates.some(x => x.key === pairKey)) return;
 
-        // 2頭のオッズから現実的な合成推定オッズを算出
         const estOdds = +Math.max(2.2, Math.sqrt(h1.odds * h2.odds) * oddsMult).toFixed(1);
-        // 10倍未満トリガミ防止チェック（想定オッズ10倍未満は除外し、妙味ある組み合わせを優先）
         if (estOdds < 10.0) return;
 
         const hitProb = ((h1.place3Rate / 100) * (h2.place3Rate / 100)) * (type === "馬連" ? 0.52 : 0.85);
@@ -1169,18 +1248,15 @@
         });
       };
 
-      // 軸A-B, A-C, B-C の馬連・ワイド候補
       addPairBet("馬連", a, b, 1.45, "軸A(安定)×軸B(期待値)の本線連対狙い");
       addPairBet("馬連", a, c, 1.55, "軸A(安定)×軸C(穴軸)の中穴高配当狙い");
       addPairBet("ワイド", a, c, 0.62, "軸A(安定)×軸C(穴軸)の3着内カバー");
       addPairBet("ワイド", b, c, 0.68, "軸B(期待値)×軸C(穴軸)のダブル妙味狙い");
 
-      // 上位相手候補との組み合わせ
       subTargets.forEach((sub, idx) => {
         addPairBet(idx === 0 ? "馬連" : "ワイド", a, sub, idx === 0 ? 1.45 : 0.62, `軸A×展開・総合指数上位(${sub.name})`);
       });
 
-      // 三連複（軸A - 軸B - 軸C / 上位相手）
       const trioThirds = [c, ...subTargets].filter((h, i, arr) =>
         h && h.num !== a.num && h.num !== b.num && arr.findIndex(z => z.num === h.num) === i
       ).slice(0, 2);
@@ -1206,7 +1282,6 @@
         });
       });
 
-      // もし10倍未満除外で候補が少なくなった場合は、単勝/複勝の期待値上位馬を補完
       if (candidates.length < 3) {
         [b, c, ...subTargets].forEach(h => {
           if (!h || candidates.length >= 4) return;
@@ -1232,7 +1307,6 @@
       const totalBudget = 5000;
       const totalWeight = selected.reduce((acc, it) => acc + it.weight, 0) || 1;
 
-      // 100円単位で傾斜配分し、合計をぴったり5,000円にする
       let allocated = selected.map(it => {
         const rawAmt = (it.weight / totalWeight) * totalBudget;
         const amt = Math.max(100, Math.floor(rawAmt / 100) * 100);
@@ -1241,7 +1315,6 @@
 
       let currentSum = allocated.reduce((acc, it) => acc + it.amt, 0);
       while (currentSum < totalBudget) {
-        // 最も期待値・重みが高い買い目から100円ずつ上乗せ（ただし想定払戻バランスも維持）
         allocated.sort((x, y) => (y.weight / y.amt) - (x.weight / x.amt));
         allocated[0].amt += 100;
         currentSum += 100;
@@ -1256,7 +1329,6 @@
         }
       }
 
-      // 金額降順で表示
       allocated.sort((x, y) => y.amt - x.amt);
 
       const minReturn = Math.min(...allocated.map(x => Math.round(x.amt * x.estOdds)));
@@ -1353,7 +1425,6 @@
           const rows = text.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
           if (!rows.length) return;
 
-          // 1行目がヘッダーかデータ行（1列目が数値）かを自動判定し、1番が落ちないように処理
           const firstCols = rows[0].split(",").map(c => c.replace(/^"|"$/g, "").trim());
           const startIdx = Number.isNaN(Number(firstCols[0])) ? 1 : 0;
 
